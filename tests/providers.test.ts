@@ -1,5 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import { HttpError } from "../build/core/errors.js";
 import { formatBingError, isBingConfigured } from "../build/providers/bing/auth.js";
 import { BingWebmasterProvider } from "../build/providers/bing/provider.js";
 import { formatGoogleError, isGoogleConfigured } from "../build/providers/google/auth.js";
@@ -11,6 +12,37 @@ test("formatBingError formats 401 unauthorized with setup guidance", () => {
   const msg: string = formatBingError(err);
   assert.ok(msg.includes("401 Invalid API Key"));
   assert.ok(msg.includes("BING_WEBMASTER_API_KEY"));
+});
+
+test("formatBingError tells the user to check a key that Bing rejects with HTTP 400", () => {
+  const err = new HttpError(
+    'Bing Webmaster API error (400): {"ErrorCode":3,"Message":"ERROR!!! InvalidApiKey"}',
+    400,
+  );
+  assert.match(formatBingError(err), /rejected the API key[\s\S]*BING_WEBMASTER_API_KEY/);
+});
+
+test("Bing calls use the api.svc/json endpoint", async () => {
+  const originalKey = process.env.BING_WEBMASTER_API_KEY;
+  const originalFetch = globalThis.fetch;
+  process.env.BING_WEBMASTER_API_KEY = "dummy-key-for-test";
+  let requested = "";
+
+  try {
+    globalThis.fetch = async (input) => {
+      requested = String(input);
+      return new Response(JSON.stringify({ d: [] }), { status: 200 });
+    };
+    await new BingWebmasterProvider().listSites();
+    assert.ok(requested.startsWith("https://ssl.bing.com/webmaster/api.svc/json/GetUserSites?"));
+  } finally {
+    globalThis.fetch = originalFetch;
+    if (originalKey === undefined) {
+      delete process.env.BING_WEBMASTER_API_KEY;
+    } else {
+      process.env.BING_WEBMASTER_API_KEY = originalKey;
+    }
+  }
 });
 
 test("formatBingError formats 403 forbidden", () => {

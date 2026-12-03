@@ -3,7 +3,7 @@ import { getErrorCode, getErrorMessage } from "../../core/errors.js";
 import { isRecord } from "../../core/guards.js";
 import { ensureOk, fetchWithTimeout, readJsonSafe } from "../../core/http.js";
 
-const BING_API_BASE = "https://ssl.bing.com/webmaster/api.json";
+const BING_API_BASE = "https://ssl.bing.com/webmaster/api.svc/json";
 
 export const BING_SETUP_GUIDE = [
   "Bing Webmaster Tools is not configured.",
@@ -34,6 +34,10 @@ export function isBingConfigured(): boolean {
 export function formatBingError(error: unknown): string {
   const code = getErrorCode(error);
   const msg = getErrorMessage(error);
+  // Bing reports a bad key as HTTP 400 with "InvalidApiKey", not as 401.
+  if (msg.includes("InvalidApiKey")) {
+    return `Bing Webmaster API rejected the API key: ${msg}\n\nCheck \`BING_WEBMASTER_API_KEY\`. Create a key in Bing Webmaster Tools Settings → API Access.`;
+  }
   if (code === 401 || msg.includes("Unauthorized") || msg.includes("Invalid API Key")) {
     return `Bing Webmaster API authentication failed (401 Invalid API Key): ${msg}\n\nPlease verify your \`BING_WEBMASTER_API_KEY\` in Bing Webmaster Tools Settings → API Access.`;
   }

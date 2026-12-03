@@ -337,7 +337,7 @@ Submit (not read-only, not destructive, idempotent; `readOnlyHint: false`, `dest
 Notify Google about updated or deleted URLs via the Google Indexing API for eligible JobPosting or BroadcastEvent pages.
 
 ### Annotations
-Submit with quota (not read-only, not destructive, not idempotent because each call uses daily quota; `readOnlyHint: false`, `destructiveHint: false`, `idempotentHint: false`, `openWorldHint: true`).
+Submit with quota (not read-only, destructive because `URL_DELETED` asks Google to remove a page, not idempotent because each call uses daily quota; `readOnlyHint: false`, `destructiveHint: true`, `idempotentHint: false`, `openWorldHint: true`).
 
 ### Inputs
 | Name | Type | Required | Default | Rules |

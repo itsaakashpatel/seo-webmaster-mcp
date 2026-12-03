@@ -33,8 +33,15 @@ export const SUBMIT: ToolAnnotations = {
   openWorldHint: true,
 };
 
-/** Like `SUBMIT`, but each call uses daily quota, so clients must not retry it freely. */
-export const SUBMIT_WITH_QUOTA: ToolAnnotations = { ...SUBMIT, idempotentHint: false };
+/**
+ * Like `SUBMIT`, but each call uses daily quota, so clients must not retry it freely.
+ * It is destructive because `URL_DELETED` asks the engine to remove a page.
+ */
+export const SUBMIT_WITH_QUOTA: ToolAnnotations = {
+  ...SUBMIT,
+  destructiveHint: true,
+  idempotentHint: false,
+};
 
 /**
  * Wraps a tool handler so that any thrown error becomes an MCP `isError` result that starts with

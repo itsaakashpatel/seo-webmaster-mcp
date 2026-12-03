@@ -61,24 +61,24 @@ Add to `.cursor/mcp.json` (project-level) or **Cursor Settings → Features → 
 ```
 
 #### 3. Claude Code CLI
-Add to `~/.claude.json`:
+Run this command. Add one `--env` flag for each engine that you use.
 
-```json
-{
-  "mcpServers": {
-    "seo-webmaster": {
-      "type": "stdio",
-      "command": "npx",
-      "args": ["-y", "@itsaakashpatel/seo-webmaster-mcp"],
-      "env": {
-        "GOOGLE_APPLICATION_CREDENTIALS": "/path/to/your/gsc-key.json",
-        "BING_WEBMASTER_API_KEY": "your_bing_api_key",
-        "INDEXNOW_KEY": "your_indexnow_key"
-      }
-    }
-  }
-}
+```bash
+claude mcp add seo-webmaster \
+  --env BING_WEBMASTER_API_KEY=your_bing_api_key \
+  -- npx -y @itsaakashpatel/seo-webmaster-mcp
 ```
+
+### Option B: Run from a local build
+Use Node.js 22.18 or later.
+
+```bash
+git clone https://github.com/itsaakashpatel/seo-webmaster-mcp.git
+cd seo-webmaster-mcp
+npm install
+```
+
+`npm install` also builds the server. In the configurations above, set `"command"` to `"node"` and `"args"` to `["/absolute/path/to/seo-webmaster-mcp/build/index.js"]`.
 
 ---
 
@@ -244,7 +244,7 @@ Once configured in Claude or Cursor, you can interact with your search data in p
 - **Cause:** Search Console differentiates between domain properties (`sc-domain:example.com`) and URL prefix properties (`https://example.com/`).
 - **Fix:** Run the `list_sites` tool first to view the exact property string format for your website.
 
-### 3. `Bing Webmaster API authentication failed (401)`
+### 3. `Bing Webmaster API rejected the API key`
 - **Cause:** Missing or invalid `BING_WEBMASTER_API_KEY`.
 - **Fix:** Re-generate your API key in Bing Webmaster Tools (Settings → API Access → API Key) and ensure there are no leading/trailing spaces in your config.
 
@@ -280,6 +280,18 @@ npm run format:check
 
 ### Pull Requests
 When opening a pull request, please use the template located at [`.github/pull_request_template.md`](.github/pull_request_template.md) and adhere to the guidelines in [`AGENTS.md`](AGENTS.md).
+
+---
+
+## 📦 Release
+
+Add an npm automation token as the `NPM_TOKEN` repository secret. Do this one time only.
+
+1. Set the new version in `package.json`, `server.json` (two places) and `src/core/constants.ts`. `npm test` fails if they differ.
+2. Merge the change into `main`.
+3. Push a tag that matches the version, for example `git tag v1.0.0 && git push origin v1.0.0`.
+
+The `publish` workflow then publishes to npm and to the MCP Registry.
 
 ---
 

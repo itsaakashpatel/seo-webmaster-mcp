@@ -1,7 +1,8 @@
 {
   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
   "name": "io.github.itsaakashpatel/seo-webmaster",
-  "description": "Unified SEO & Webmaster MCP server for Google Search Console, Google Indexing API, Bing Webmaster Tools, and IndexNow",
+  "title": "SEO Webmaster",
+  "description": "SEO MCP server for Google Search Console, Google Indexing API, Bing Webmaster Tools and IndexNow",
   "repository": {
     "url": "https://github.com/itsaakashpatel/seo-webmaster-mcp",
     "source": "github"
