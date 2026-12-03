@@ -1,16 +1,12 @@
 import { isRecord } from "../../core/guards.js";
 import { fieldList, markdownTable } from "../../core/markdown.js";
+import type { Page } from "../../core/paging.js";
 import { UNTRUSTED_NOTICE } from "../../core/untrusted.js";
 
-export interface ListData extends Record<string, unknown> {
-  readonly items: readonly Record<string, unknown>[];
-  readonly total: number;
-  readonly offset: number;
-  readonly nextOffset: number | null;
-}
+export type ListData = Page<Record<string, unknown>>;
 
 /** Shows a string as code, so that Markdown in untrusted data has no effect. */
-function formatValue(value: unknown): string {
+export function formatValue(value: unknown): string {
   if (value === null || value === undefined) {
     return "-";
   }
@@ -21,7 +17,7 @@ function formatValue(value: unknown): string {
   return `\`${text.replaceAll("`", "'")}\``;
 }
 
-function renderTable(rows: readonly Record<string, unknown>[]): string {
+export function renderTable(rows: readonly Record<string, unknown>[]): string {
   const headers = [...new Set(rows.flatMap((row) => Object.keys(row)))];
   return markdownTable(
     headers,

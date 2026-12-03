@@ -81,8 +81,10 @@ function argsFor(inputs: object): Record<string, unknown> {
 
 test("the server lists every Bing read tool, with names and annotations that follow the rules", async () => {
   const { tools } = await (await connect()).listTools();
-  const added = tools.filter((tool) => !V1_TOOLS.includes(tool.name));
+  const names = new Set(BING_READ_TOOLS.map((tool) => tool.name));
+  const added = tools.filter((tool) => names.has(tool.name));
   assert.equal(added.length, 35);
+  assert.ok(tools.every((t) => V1_TOOLS.includes(t.name) || /^(bing_)?(get|find)_/.test(t.name)));
   for (const tool of added) {
     assert.match(tool.name, /^bing_get_[a-z]+(_[a-z]+)*$/);
     assert.ok(tool.title && tool.description && tool.outputSchema, tool.name);

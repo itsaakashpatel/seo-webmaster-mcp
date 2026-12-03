@@ -1,12 +1,13 @@
 import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { z } from "zod";
 import { asRecordArray, isRecord } from "../../core/guards.js";
+import { toPage } from "../../core/paging.js";
 import { okStructured, type ToolResult } from "../../core/responses.js";
 import { sanitizeValue, type SanitizeOptions } from "../../core/untrusted.js";
 import { validateDateRange } from "../../core/validation.js";
 import { readBingOperation, type BingOperation } from "../../providers/bing/operations.js";
 import { READ_ONLY, withErrorBoundary } from "../shared.js";
-import { renderList, renderRecord, renderResultPage, type ListData } from "./render.js";
+import { renderList, renderRecord, renderResultPage } from "./render.js";
 
 export type ToolArgs = Readonly<Record<string, unknown>>;
 
@@ -60,13 +61,6 @@ function toOperation(tool: BingReadTool, args: ToolArgs): BingOperation {
   return { method, params: Object.fromEntries(params) };
 }
 
-function toPage(rows: readonly Record<string, unknown>[], args: ToolArgs): ListData {
-  const offset = Number(args.offset);
-  const items = rows.slice(offset, offset + Number(args.limit));
-  const end = offset + items.length;
-  return { items, total: rows.length, offset, nextOffset: end < rows.length ? end : null };
-}
-
 function toResultPage(tool: BingReadTool, data: unknown, args: ToolArgs): ToolResult {
   const items = asRecordArray(sanitizeValue(data, tool.sanitize));
   const resultPage = Number(args.resultPage);
@@ -80,9 +74,13 @@ async function runReadTool(tool: BingReadTool, args: ToolArgs): Promise<ToolResu
   const data = await readBingOperation(toOperation(tool, args));
   if (tool.output === "list") {
     // Only the returned page is cleaned, so a long history costs little.
-    const page = toPage(asRecordArray(data), args);
+    const page = toPage(asRecordArray(data), {
+      limit: Number(args.limit),
+      offset: Number(args.offset),
+    });
     const items = asRecordArray(sanitizeValue(page.items, tool.sanitize));
-    return okStructured(renderList(tool.title, { ...page, items }), { ...page, items });
+    const clean = { ...page, items };
+    return okStructured(renderList(tool.title, clean), clean);
   }
   if (tool.output === "resultPage") {
     return toResultPage(tool, data, args);

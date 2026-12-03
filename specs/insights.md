@@ -36,6 +36,8 @@ Both contain the same facts. An error result has no `structuredContent`. The res
 | `dataStatus` | `complete`, `partial`, `capped` or `insufficient`. |
 | `periods` | The start date and end date of each period that the tool used. Empty for `bing_get_link_evidence`. |
 | `warnings` | Missing, skipped or invalid data. |
+| `summary` | Totals, or `null`. |
+| `lists` | Named lists, each with `items`, `total`, `offset` and `nextOffset`. |
 | `verify` | The report to open in the engine web interface, the filters and the dates. |
 
 | `dataStatus` | Meaning |
@@ -65,8 +67,9 @@ For `partial` or `capped`, it says `No results in the data that was read. The da
 - The previous period has the same length and ends one day before the current period starts.
 - Google: the current period ends on the newest date that has final data. The tool finds it with
   a request by `date`. It does not assume a fixed delay. Dates are in Pacific Time.
-- Bing: the tool rounds `days` down to full weeks and states the number. Both periods start and
-  end on the weekly bucket dates in the data.
+- Bing search data is weekly: the tool rounds `days` down to full weeks. Both periods start and
+  end on weekly bucket dates. A bucket covers the 7 days that end on its date.
+- Bing crawl data is daily: `bing_get_crawl_overview` uses `days` as given.
 
 ### Totals
 - Google: a request without dimensions gives the totals. Query rows leave out private queries,
@@ -228,6 +231,8 @@ These tools are phase 5 of the delivery in [`bing-tools.md`](bing-tools.md). The
   periods of 84 days.
 
 ## Not verified
+- That a Bing bucket covers the 7 days that end on its date. Bing does not document it.
+- The Google request formats. Tests use a stub, and no real Google account was used.
 Recorded responses must confirm these points before the related tool ships:
 - The history of `GetPageQueryStats`. It can be shorter than the other sources.
 - Whether Bing position values need a conversion.
