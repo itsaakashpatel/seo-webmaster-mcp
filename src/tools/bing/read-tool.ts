@@ -2,7 +2,6 @@ import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { z } from "zod";
 import { asRecordArray, isRecord } from "../../core/guards.js";
 import { okStructured, type ToolResult } from "../../core/responses.js";
-import type { ToolArea } from "../../core/toolsets.js";
 import { sanitizeValue, type SanitizeOptions } from "../../core/untrusted.js";
 import { validateDateRange } from "../../core/validation.js";
 import { readBingOperation, type BingOperation } from "../../providers/bing/operations.js";
@@ -14,7 +13,6 @@ export type ToolArgs = Readonly<Record<string, unknown>>;
 /** One Bing read operation. The table entry is the whole tool. */
 export interface BingReadTool {
   readonly name: string;
-  readonly area: ToolArea;
   readonly title: string;
   readonly description: string;
   readonly method: string;

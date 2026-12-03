@@ -13,8 +13,8 @@ and `dnsVerificationCode`. An agent needs these codes to verify a site.
 | Decision | Reason |
 | --- | --- |
 | One tool for each operation, with the prefix `bing_`. | Each tool has exact inputs and exact annotations. |
-| Write tools are off by default, with two levels. | Data from other people reaches the agent. A write can harm a live site. |
-| Only four areas of read tools load by default. | A long tool list fills the context of the agent. |
+| The server lists every tool. The only variables are the credentials. | Users set one key and get everything. |
+| No write switch. Safety comes from annotations and confirmation inputs. | The same reason. The MCP client asks the user before a destructive call. |
 | The scope grows beyond the first 8 tools. | Users want all operations of the Bing Webmaster API. |
 | No cache. | It keeps results current and the code simple. Each list page downloads the Bing list again, so two pages can disagree. |
 
@@ -22,25 +22,8 @@ and `dnsVerificationCode`. An agent needs these codes to verify a site.
 
 ### Names and availability
 - Each tool name follows the naming rules below. Each tool has a `title`.
-- The server lists a tool only if its area is on. A write tool also needs a write level.
-
-| Variable | Values | Default |
-| --- | --- | --- |
-| `BING_WEBMASTER_TOOLSETS` | `all`, or a comma-separated list of areas | `traffic,crawl,links,url_info` |
-| `BING_WEBMASTER_WRITES` | `off`, `add`, `all` | `off` |
-
-- Areas: `sites`, `submission`, `traffic`, `crawl`, `keywords`, `links`, `url_info`, `blocking`,
-  `regional`, `parameters`, `deprecated`. `all` includes every area.
-- A list replaces the default. It does not add to it.
-- `add` turns on class A. `all` turns on classes A and D.
-- The server ignores case and spaces around each value. An empty value means the default.
-- An unknown value stops the server. It writes the variable and the value to stderr, and exits
-  with code 1.
-- The variables also control `bing_get_crawl_overview` (area `crawl`) and `bing_get_link_evidence`
-  (area `links`). They do not control the other tools.
-- `submit_urls_indexnow` and `submit_urls_google` stay on. They exist in version 1.0, and a change
-  would break current users.
-- With the default values the server lists 31 tools: 8 existing, 5 insight and 18 Bing read tools.
+- The server lists all tools. No variable hides a tool.
+- Without `BING_WEBMASTER_API_KEY`, a Bing tool returns the setup guide.
 
 ### Naming
 | Rule | Example |
@@ -336,7 +319,7 @@ Each object has `__type` = `<name>:#Microsoft.Bing.Webmaster.Api`.
 | Phase | Work |
 | --- | --- |
 | 1 | Update `AGENTS.md` sections 1, 2 and 5. Section 5 permits a table of Bing operations and one generic record mapper, in place of one file and one type for each tool. |
-| 2 | Shared code, tests first: `POST`, key redaction, field and date mapper, flag names, `structuredContent`, untrusted data, variables. |
+| 2 | Shared code, tests first: `POST`, key redaction, field and date mapper, flag names, `structuredContent`, untrusted data. |
 | 3 | Correct `list_sites`: show the permission as `Unknown` if Bing sends none. It shows `SiteOwner` now, which is invented. Update `tools.md`. |
 | 4 | The 35 read tools, one area at a time, with recorded responses. |
 | 5 | The tools of [`insights.md`](insights.md). |
@@ -347,11 +330,10 @@ Each object has `__type` = `<name>:#Microsoft.Bing.Webmaster.Api`.
 Each rule in this document needs a test. These tests are also necessary:
 - A stub that returns the request URL does not make the key appear in an error.
 - Each class has the annotations of the table above.
-- With default values, `tools/list` has 31 tools and 60,000 characters or fewer.
+- `tools/list` has all tools and stays inside a size budget.
 
 ### Release checklist
-- README: all tools, both variables and the risk of writes.
-- `server.json`: both variables, with `format`, `isSecret: false` and `default`.
+- README: all tools and the risk of the write tools.
 - The same new version in `package.json`, `server.json` and the server constant.
 - `CHANGELOG.md`.
 - Names, inputs and outputs of version 1.0 do not change. New fields only add.

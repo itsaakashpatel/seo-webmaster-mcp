@@ -2,7 +2,6 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { createRateLimiter } from "../build/core/rate-limit.js";
 import { redactSecret } from "../build/core/secrets.js";
-import { isToolEnabled, parseToolConfig } from "../build/core/toolsets.js";
 import { sanitizeValue } from "../build/core/untrusted.js";
 import { okStructured } from "../build/core/responses.js";
 import { toPlainRecord } from "../build/providers/bing/records.js";
@@ -94,29 +93,6 @@ test("sanitizeValue removes control characters and cuts long strings at any dept
     { maxLength: 4 },
   );
   assert.deepEqual(clean, { rows: [{ query: "abc", document: "xxxx…(cut)" }], n: 1 });
-});
-
-test("parseToolConfig applies the defaults and ignores case and spaces", () => {
-  const defaults = parseToolConfig({});
-  assert.deepEqual([...defaults.areas], ["traffic", "crawl", "links", "url_info"]);
-  assert.equal(defaults.writes, "off");
-  const custom = parseToolConfig({ toolsets: " Sites , CRAWL ", writes: " Add " });
-  assert.deepEqual([...custom.areas], ["sites", "crawl"]);
-  assert.equal(custom.writes, "add");
-  assert.equal(parseToolConfig({ toolsets: "all" }).areas.size, 11);
-});
-
-test("parseToolConfig names the variable and the value that it rejects", () => {
-  assert.throws(() => parseToolConfig({ toolsets: "crawl,nope" }), /TOOLSETS.*"nope"/);
-  assert.throws(() => parseToolConfig({ writes: "true" }), /WRITES.*"true"/);
-});
-
-test("isToolEnabled checks the area and the write level", () => {
-  const config = parseToolConfig({ toolsets: "sites", writes: "add" });
-  assert.equal(isToolEnabled(config, "sites", "read"), true);
-  assert.equal(isToolEnabled(config, "sites", "add"), true);
-  assert.equal(isToolEnabled(config, "sites", "change"), false);
-  assert.equal(isToolEnabled(config, "crawl", "read"), false);
 });
 
 test("the rate limiter delays the request that exceeds the limit", async () => {

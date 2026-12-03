@@ -57,7 +57,6 @@ function toChildrenBody({
 export const CRAWL_AND_URL_READ_TOOLS: readonly BingReadTool[] = [
   {
     name: "bing_get_crawl_stats",
-    area: "crawl",
     title: "Bing Crawl Stats",
     description: "Daily crawl counts, pages in the index and inbound links.",
     method: "GetCrawlStats",
@@ -66,7 +65,6 @@ export const CRAWL_AND_URL_READ_TOOLS: readonly BingReadTool[] = [
   },
   {
     name: "bing_get_crawl_issues",
-    area: "crawl",
     title: "Bing Crawl Issues",
     description: "URLs that have crawl issues.",
     method: "GetCrawlIssues",
@@ -75,7 +73,6 @@ export const CRAWL_AND_URL_READ_TOOLS: readonly BingReadTool[] = [
   },
   {
     name: "bing_get_crawl_settings",
-    area: "crawl",
     title: "Bing Crawl Settings",
     description: "The crawl rate for each hour and the crawl boost state.",
     method: "GetCrawlSettings",
@@ -84,7 +81,6 @@ export const CRAWL_AND_URL_READ_TOOLS: readonly BingReadTool[] = [
   },
   {
     name: "bing_get_link_counts",
-    area: "links",
     title: "Bing Link Counts",
     description: "Pages of the site with their inbound link counts. Bing makes the result pages.",
     method: "GetLinkCounts",
@@ -94,7 +90,6 @@ export const CRAWL_AND_URL_READ_TOOLS: readonly BingReadTool[] = [
   },
   {
     name: "bing_get_url_links",
-    area: "links",
     title: "Bing URL Links",
     description: "Inbound links and anchor texts for one URL. Bing makes the result pages.",
     method: "GetUrlLinks",
@@ -104,7 +99,6 @@ export const CRAWL_AND_URL_READ_TOOLS: readonly BingReadTool[] = [
   },
   {
     name: "bing_get_connected_pages",
-    area: "links",
     title: "Bing Connected Pages",
     description: "Pages connected to the site.",
     method: "GetConnectedPages",
@@ -113,7 +107,6 @@ export const CRAWL_AND_URL_READ_TOOLS: readonly BingReadTool[] = [
   },
   {
     name: "bing_get_deep_link_blocks",
-    area: "links",
     title: "Bing Deep Link Blocks",
     description: "Blocked deep links.",
     method: "GetDeepLinkBlocks",
@@ -122,7 +115,6 @@ export const CRAWL_AND_URL_READ_TOOLS: readonly BingReadTool[] = [
   },
   {
     name: "bing_get_url_info",
-    area: "url_info",
     title: "Bing URL Info",
     description: "Index data for one URL: discovery date, last crawl and size.",
     method: "GetUrlInfo",
@@ -131,7 +123,6 @@ export const CRAWL_AND_URL_READ_TOOLS: readonly BingReadTool[] = [
   },
   {
     name: "bing_get_url_traffic_info",
-    area: "url_info",
     title: "Bing URL Traffic Info",
     description: "Clicks and impressions for one URL.",
     method: "GetUrlTrafficInfo",
@@ -140,7 +131,6 @@ export const CRAWL_AND_URL_READ_TOOLS: readonly BingReadTool[] = [
   },
   {
     name: "bing_get_children_url_info",
-    area: "url_info",
     title: "Bing Children URL Info",
     description: "Index data for the URLs below one URL, with filters.",
     method: "GetChildrenUrlInfo",
@@ -157,7 +147,6 @@ export const CRAWL_AND_URL_READ_TOOLS: readonly BingReadTool[] = [
   },
   {
     name: "bing_get_children_url_traffic_info",
-    area: "url_info",
     title: "Bing Children URL Traffic",
     description: "Clicks and impressions for the URLs below one URL.",
     method: "GetChildrenUrlTrafficInfo",

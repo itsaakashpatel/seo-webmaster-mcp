@@ -4,7 +4,6 @@ import { readFileSync } from "node:fs";
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { InMemoryTransport } from "@modelcontextprotocol/sdk/inMemory.js";
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
-import { parseToolConfig } from "../build/core/toolsets.js";
 import { BING_READ_TOOLS } from "../build/tools/bing/index.js";
 import { registerAllTools } from "../build/tools/index.js";
 
@@ -36,9 +35,9 @@ const SAMPLE_ARGS: Record<string, unknown> = {
   endDate: "2026-01-31",
 };
 
-async function connect(toolsets?: string): Promise<Client> {
+async function connect(): Promise<Client> {
   const server = new McpServer({ name: "test", version: "1.0.0" });
-  registerAllTools(server, parseToolConfig({ toolsets }));
+  registerAllTools(server);
   const client = new Client({ name: "test", version: "1.0.0" });
   const [clientSide, serverSide] = InMemoryTransport.createLinkedPair();
   await Promise.all([server.connect(serverSide), client.connect(clientSide)]);
@@ -80,14 +79,8 @@ function argsFor(inputs: object): Record<string, unknown> {
   );
 }
 
-test("the default configuration lists the 8 old tools and 18 Bing read tools", async () => {
+test("the server lists every Bing read tool, with names and annotations that follow the rules", async () => {
   const { tools } = await (await connect()).listTools();
-  assert.equal(tools.length, 26);
-  assert.ok(JSON.stringify(tools).length <= 60_000, "tools/list is over its size budget");
-});
-
-test("all areas give 35 Bing read tools with names and annotations that follow the rules", async () => {
-  const { tools } = await (await connect("all")).listTools();
   const added = tools.filter((tool) => !V1_TOOLS.includes(tool.name));
   assert.equal(added.length, 35);
   for (const tool of added) {
@@ -101,7 +94,7 @@ test("all areas give 35 Bing read tools with names and annotations that follow t
 });
 
 test("every Bing read tool calls its method and returns valid structured content", async () => {
-  const client = await connect("all");
+  const client = await connect();
   await withBingFixtures(async (seen) => {
     // The calls run one by one, so each request belongs to its tool.
     for (const tool of BING_READ_TOOLS) {
@@ -116,7 +109,7 @@ test("every Bing read tool calls its method and returns valid structured content
 });
 
 test("inputs go to Bing under the names that Bing expects", async () => {
-  const client = await connect("all");
+  const client = await connect();
   await withBingFixtures(async (seen) => {
     await client.callTool({
       name: "bing_get_url_links",
@@ -156,7 +149,7 @@ test("a list tool returns one page and the next offset", async () => {
 });
 
 test("a keyword tool rejects a date range in the wrong order", async () => {
-  const client = await connect("keywords");
+  const client = await connect();
   const result = await client.callTool({
     name: "bing_get_keyword",
     arguments: {

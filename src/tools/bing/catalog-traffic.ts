@@ -4,7 +4,6 @@ import type { BingReadTool } from "./read-tool.js";
 export const TRAFFIC_READ_TOOLS: readonly BingReadTool[] = [
   {
     name: "bing_get_query_stats",
-    area: "traffic",
     title: "Bing Query Stats",
     description:
       "Weekly clicks, impressions and position for each query. Use search_analytics for totals over a date range.",
@@ -14,7 +13,6 @@ export const TRAFFIC_READ_TOOLS: readonly BingReadTool[] = [
   },
   {
     name: "bing_get_query_traffic_stats",
-    area: "traffic",
     title: "Bing Query Traffic Stats",
     description: "Daily clicks and impressions for one query.",
     method: "GetQueryTrafficStats",
@@ -23,7 +21,6 @@ export const TRAFFIC_READ_TOOLS: readonly BingReadTool[] = [
   },
   {
     name: "bing_get_query_page_stats",
-    area: "traffic",
     title: "Bing Query Page Stats",
     description: "Weekly statistics of the pages that rank for one query.",
     method: "GetQueryPageStats",
@@ -32,7 +29,6 @@ export const TRAFFIC_READ_TOOLS: readonly BingReadTool[] = [
   },
   {
     name: "bing_get_query_page_detail_stats",
-    area: "traffic",
     title: "Bing Query Page Detail Stats",
     description: "Detailed statistics for one query on one page.",
     method: "GetQueryPageDetailStats",
@@ -42,7 +38,6 @@ export const TRAFFIC_READ_TOOLS: readonly BingReadTool[] = [
   },
   {
     name: "bing_get_page_stats",
-    area: "traffic",
     title: "Bing Page Stats",
     description:
       "Weekly clicks, impressions and position for each page. The query field holds the page URL.",
@@ -52,7 +47,6 @@ export const TRAFFIC_READ_TOOLS: readonly BingReadTool[] = [
   },
   {
     name: "bing_get_page_query_stats",
-    area: "traffic",
     title: "Bing Page Query Stats",
     description: "Weekly statistics of the queries for one page.",
     method: "GetPageQueryStats",
@@ -62,7 +56,6 @@ export const TRAFFIC_READ_TOOLS: readonly BingReadTool[] = [
   },
   {
     name: "bing_get_rank_and_traffic_stats",
-    area: "traffic",
     title: "Bing Rank and Traffic Stats",
     description: "Daily clicks and impressions for the site.",
     method: "GetRankAndTrafficStats",
@@ -71,7 +64,6 @@ export const TRAFFIC_READ_TOOLS: readonly BingReadTool[] = [
   },
   {
     name: "bing_get_keyword",
-    area: "keywords",
     title: "Bing Keyword",
     description: "Impressions of one keyword in a market and date range.",
     method: "GetKeyword",
@@ -81,7 +73,6 @@ export const TRAFFIC_READ_TOOLS: readonly BingReadTool[] = [
   },
   {
     name: "bing_get_keyword_stats",
-    area: "keywords",
     title: "Bing Keyword Stats",
     description: "Weekly impressions of one keyword in a market.",
     method: "GetKeywordStats",
@@ -91,7 +82,6 @@ export const TRAFFIC_READ_TOOLS: readonly BingReadTool[] = [
   },
   {
     name: "bing_get_related_keywords",
-    area: "keywords",
     title: "Bing Related Keywords",
     description: "Keywords related to one keyword, with impressions.",
     method: "GetRelatedKeywords",

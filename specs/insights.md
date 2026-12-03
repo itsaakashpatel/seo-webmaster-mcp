@@ -21,7 +21,6 @@ Each tool description says the same.
 ### Rules shared with the Bing tools
 These tools follow the rules of [`bing-tools.md`](bing-tools.md) for annotations of class R,
 untrusted data (both engines), secrets, requests without retry, and the request rate.
-`bing_get_crawl_overview` and `bing_get_link_evidence` also follow its availability rules.
 
 ### Engine
 The default of `engine` is `google` if Google is configured, and `bing` if only Bing is
