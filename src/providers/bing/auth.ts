@@ -1,7 +1,9 @@
-import { USER_AGENT } from "../../core/constants.js";
+import { BING_REQUESTS_PER_SECOND, USER_AGENT } from "../../core/constants.js";
 import { getErrorCode, getErrorMessage } from "../../core/errors.js";
 import { isRecord } from "../../core/guards.js";
 import { ensureOk, fetchWithTimeout, readJsonSafe } from "../../core/http.js";
+import { createRateLimiter } from "../../core/rate-limit.js";
+import { redactSecret } from "../../core/secrets.js";
 
 const BING_API_BASE = "https://ssl.bing.com/webmaster/api.svc/json";
 
@@ -16,13 +18,6 @@ export const BING_SETUP_GUIDE = [
   "5. Ensure your site is added and verified in Bing Webmaster Tools.",
 ].join("\n");
 
-export type BingEndpoint =
-  | "GetUserSites"
-  | "GetQueryStats"
-  | "GetPageStats"
-  | "GetCrawlStats"
-  | "GetFeeds";
-
 function readApiKey(): string | undefined {
   return process.env.BING_WEBMASTER_API_KEY?.trim() || undefined;
 }
@@ -30,7 +25,6 @@ function readApiKey(): string | undefined {
 export function isBingConfigured(): boolean {
   return readApiKey() !== undefined;
 }
-
 export function formatBingError(error: unknown): string {
   const code = getErrorCode(error);
   const msg = getErrorMessage(error);
@@ -47,22 +41,53 @@ export function formatBingError(error: unknown): string {
   return msg;
 }
 
-/** Calls a Bing Webmaster JSON endpoint and unwraps the `{ d: ... }` envelope. */
-export async function bingGet(
-  endpoint: BingEndpoint,
-  params: Readonly<Record<string, string>> = {},
-): Promise<unknown> {
+interface BingRequest {
+  readonly params?: Readonly<Record<string, string>>;
+  readonly body?: Readonly<Record<string, unknown>>;
+}
+
+const acquireSlot = createRateLimiter({ limit: BING_REQUESTS_PER_SECOND, intervalMs: 1000 });
+
+/**
+ * Sends one request, with no retry, and unwraps the `{ d: ... }` envelope. The API key is removed
+ * from the response body before any code reads it, so no error or result can show it.
+ */
+async function bingRequest(method: string, request: BingRequest): Promise<unknown> {
   const apiKey = readApiKey();
   if (!apiKey) {
     throw new Error(BING_SETUP_GUIDE);
   }
-  const url = new URL(`${BING_API_BASE}/${endpoint}`);
-  url.search = new URLSearchParams({ ...params, apikey: apiKey }).toString();
+  const url = new URL(`${BING_API_BASE}/${method}`);
+  url.search = new URLSearchParams({ ...request.params, apikey: apiKey }).toString();
+  await acquireSlot();
   const res = await fetchWithTimeout(url, {
-    headers: { Accept: "application/json", "User-Agent": USER_AGENT },
+    method: request.body ? "POST" : "GET",
+    headers: {
+      Accept: "application/json",
+      "User-Agent": USER_AGENT,
+      ...(request.body && { "Content-Type": "application/json" }),
+    },
+    body: request.body && JSON.stringify(request.body),
   });
-  const json = await readJsonSafe(await ensureOk(res, "Bing Webmaster API"));
+  const safe = new Response(redactSecret(await res.text(), apiKey), { status: res.status });
+  const json = await readJsonSafe(await ensureOk(safe, "Bing Webmaster API"));
   return isRecord(json) && "d" in json ? json.d : json;
+}
+
+/** Calls a Bing method that reads with `GET`. */
+export function bingGet(
+  method: string,
+  params: Readonly<Record<string, string>> = {},
+): Promise<unknown> {
+  return bingRequest(method, { params });
+}
+
+/** Calls a Bing method that takes a JSON body. */
+export function bingPost(
+  method: string,
+  body: Readonly<Record<string, unknown>>,
+): Promise<unknown> {
+  return bingRequest(method, { body });
 }
 
 /** Runs a Bing call and rethrows any failure with a formatted message. */
