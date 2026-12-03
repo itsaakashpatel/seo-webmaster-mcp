@@ -6,7 +6,7 @@ import { registerAllTools } from "../build/tools/index.js";
 import { renderEngineStatus } from "../build/tools/engine-status.js";
 import { renderInspection } from "../build/tools/inspect-url.js";
 import { renderSitemaps } from "../build/tools/list-sitemaps.js";
-import { withErrorBoundary } from "../build/tools/shared.js";
+import { SUBMIT_WITH_QUOTA, withErrorBoundary } from "../build/tools/shared.js";
 
 test("MCP response helpers construct compliant structures", () => {
   assert.deepEqual(okText("Success output"), {
@@ -23,6 +23,10 @@ test("registerAllTools registers every tool exactly once", () => {
   assert.doesNotThrow(() => registerAllTools(server));
   // The SDK rejects a second registration of the same name, which proves the first one happened.
   assert.throws(() => registerAllTools(server), /already registered/);
+});
+
+test("submit_urls_google is marked destructive because it can remove pages", () => {
+  assert.equal(SUBMIT_WITH_QUOTA.destructiveHint, true);
 });
 
 test("withErrorBoundary turns a thrown error into an isError result with a prefix", async () => {
