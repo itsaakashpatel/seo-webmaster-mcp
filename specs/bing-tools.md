@@ -307,7 +307,7 @@ Each object has `__type` = `<name>:#Microsoft.Bing.Webmaster.Api`.
 | `SaveCrawlSettings` | `crawlSettings` | `CrawlSettings` | `CrawlBoostAvailable`, `CrawlBoostEnabled`, `CrawlRate` |
 | `AddBlockedUrl`, `RemoveBlockedUrl` | `blockedUrl` | `BlockedUrl` | `Date`, `EntityType`, `RequestType`, `Url` |
 | `AddCountryRegionSettings`, `RemoveCountryRegionSettings` | `settings` | `CountryRegionSettings` | `Date`, `TwoLetterIsoCountryCode`, `Type`, `Url` |
-| `RemoveSiteRole` | `siteRole` | `SiteRole` | The object that `GetSiteRoles` returned |
+| `RemoveSiteRole` | `siteRole` | `SiteRoles` | The object that `GetSiteRoles` returned |
 | `GetChildrenUrlInfo` | `filterProperties` | `FilterProperties` | `CrawlDateFilter`, `DiscoveredDateFilter`, `DocFlagsFilters`, `HttpCodeFilters` |
 
 ### Numbers
