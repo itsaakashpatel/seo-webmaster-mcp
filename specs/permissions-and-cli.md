@@ -25,8 +25,8 @@ reach the agent through MCP.
 | --- | --- | --- |
 | `read` | 46 | Reads search data of your sites, including verification codes and the email addresses of site users. |
 | `submit` | 10 | Sends URLs, content and sitemaps to search engines, and adds sites. Uses daily quota. |
-| `visibility` | 15 | Can remove pages or the whole site from search results, and slow the crawl. |
-| `access` | 3 | Can remove a site, or give or remove the access of other people. |
+| `visibility` | 14 | Can remove pages or the whole site from search results, and slow the crawl. |
+| `access` | 4 | Can remove or move a site, or give or remove the access of other people. |
 
 Each tool is in exactly one group.
 
@@ -34,8 +34,8 @@ Each tool is in exactly one group.
 | --- | --- |
 | `read` | `engine_status`, `list_sites`, `search_analytics`, `inspect_url`, `list_sitemaps`, `get_sitemap`, `get_performance_overview`, `find_search_opportunities`, `find_declining_pages`, `bing_get_crawl_overview`, `bing_get_link_evidence`, and the 35 read tools in `bing-tools.md` |
 | `submit` | `submit_urls_indexnow`, `submit_urls_google`, `bing_submit_url`, `bing_submit_url_batch`, `bing_submit_content`, `bing_submit_feed`, `bing_fetch_url`, `bing_add_connected_page`, `bing_add_site`, `bing_verify_site` |
-| `visibility` | `bing_update_crawl_settings`, `bing_add_deep_link_block`, `bing_remove_deep_link_block`, `bing_update_deep_link`, `bing_add_blocked_url`, `bing_remove_blocked_url`, `bing_add_page_preview_block`, `bing_remove_page_preview_block`, `bing_add_country_region_settings`, `bing_remove_country_region_settings`, `bing_add_query_parameter`, `bing_remove_query_parameter`, `bing_set_query_parameter_state`, `bing_remove_feed`, `bing_submit_site_move` |
-| `access` | `bing_remove_site`, `bing_add_site_role`, `bing_remove_site_role` |
+| `visibility` | `bing_update_crawl_settings`, `bing_add_deep_link_block`, `bing_remove_deep_link_block`, `bing_update_deep_link`, `bing_add_blocked_url`, `bing_remove_blocked_url`, `bing_add_page_preview_block`, `bing_remove_page_preview_block`, `bing_add_country_region_settings`, `bing_remove_country_region_settings`, `bing_add_query_parameter`, `bing_remove_query_parameter`, `bing_set_query_parameter_state`, `bing_remove_feed` |
+| `access` | `bing_remove_site`, `bing_add_site_role`, `bing_remove_site_role`, `bing_submit_site_move` |
 
 A call of `submit_urls_google` with `URL_DELETED` uses the rules of `visibility`.
 
@@ -44,8 +44,9 @@ default is "ask first" for all three.
 
 ## Which tools the server lists
 
-- The 61 `bing_` tools only when Bing has a key.
-- All other tools always. They report a missing key when called.
+- The 61 Bing operation tools of `bing-tools.md` only when Bing has a key.
+- All other tools always, including `bing_get_crawl_overview` and `bing_get_link_evidence`. They
+  report a missing key when called.
 
 Without a Bing key the list has 13 tools. With one, it has 74. The list does not change while the
 server runs.
@@ -59,7 +60,7 @@ The server decides before it sends any request:
 | The group is `read`. | Run. |
 | The group is set to "run without asking". | Run. |
 | The client supports dialogs. | Show the dialog. |
-| The client does not support dialogs. | Run. The other protections stay (see below). |
+| The client does not support dialogs. | Run. The client's own tool prompt is the approval (see below). |
 
 "The client supports dialogs" means that the client sent the `elicitation` capability with form mode
 at the start of the session.
@@ -67,9 +68,11 @@ at the start of the session.
 ### Order of the checks
 
 1. Input checks of `bing-tools.md`: `confirmSiteUrl`, URLs inside the site, other rules.
-2. A session approval that matches (see below).
-3. The dialog.
-4. The request.
+2. Reads that the tool needs before the write, for example the current crawl settings.
+3. A session approval that matches (see below).
+4. The dialog. It shows the before and after values from step 2.
+5. A last check that the client did not cancel the call.
+6. The request.
 
 A failed check in step 1 shows no dialog.
 
@@ -92,7 +95,7 @@ Rules for values:
 - Remove control characters and line breaks. Show each value on one line.
 - Show 200 characters or fewer of each value. Mark a cut value with `…`.
 - For a list, show the count and the first 10 items.
-- Never show a secret value, such as `authenticationCode`.
+- Never show a secret value: `authenticationCode` and the IndexNow `key`.
 - Show no text that the agent wrote to explain the call.
 
 The dialog has one field, `scope`, with the values `once` (default) and `session`. The user accepts,
@@ -100,19 +103,27 @@ declines or cancels.
 
 | User action | Result |
 | --- | --- |
-| Accept, `once` | Run this call. |
+| Accept, `once`, or accept without a value | Run this call. |
 | Accept, `session` | Run this call. Approve the same group for the same site until the server stops. |
-| Decline | Return an error: `The user rejected <tool name>.` Send nothing. |
-| Cancel, or no answer | Return an error: `The user did not approve <tool name>.` Send nothing. |
+| Decline | Return an error: `The user rejected <tool name>. Do not call it again unless the user asks.` Send nothing. |
+| Cancel, no answer in 10 minutes, or a dialog error | Return an error: `The user did not approve <tool name>.` Send nothing. |
 
-- A session approval is for one group and one `siteUrl`. It never changes the configuration file.
-- If the client ends the call before the user answers, the server sends nothing. The agent must call
-  again.
+- The dialog waits 10 minutes at most.
+- If the client cancels the call during the dialog, the server closes the dialog and sends nothing.
+  It checks this again after an accept.
+- A session approval is for one group and one site until the server stops. It never changes the
+  configuration file.
+- The site of a call is its `siteUrl`, without a trailing slash and in lowercase. A tool without
+  `siteUrl` uses the host of its URLs. If the URLs have more than one host, the dialog does not
+  offer `session`.
+- The dialog for `access` never offers `session`.
 - The server never asks for a key or a password in a dialog.
 
 ### Clients without dialogs
 
-The tool runs. These protections stay:
+Here two goals conflict: "block nothing" and "only the user approves". The tool runs, and the
+client's own tool prompt is the only approval. If the user sets the client to approve tools
+automatically, the agent decides. These protections stay:
 
 - `confirmSiteUrl` and the input checks.
 - The annotations: `destructiveHint` and `readOnlyHint`.
@@ -121,13 +132,14 @@ The tool runs. These protections stay:
 - The first result of a risky tool in the session starts with: `This client cannot show approval
   dialogs. The server did not ask you before this change.`
 
-`engine_status` shows whether the client supports dialogs.
+`engine_status` and the setup approval screen also show this warning. `engine_status` shows whether
+the client supports dialogs.
 
 ## CLI
 
 | Command | Result |
 | --- | --- |
-| No command, stdin is a terminal | Shows the help text, then asks `Add this server to Claude Code now? (y/N)`. |
+| No command, stdin is a terminal | Shows the help text. If the server is in no client yet, asks `Add this server to a client now? (y/N)` and continues as `install`. |
 | No command, stdin is not a terminal | Starts the MCP server. Current client setups keep working. |
 | `serve` | Starts the MCP server. |
 | `setup` | Starts the setup. Needs a terminal. |
@@ -135,14 +147,14 @@ The tool runs. These protections stay:
 | `install` | Adds the server to a client (see below). |
 | `--help`, `-h` | Shows the help text. |
 | `--version`, `-v` | Shows the version. |
-| `--no-ask <groups>` | With `serve` or no command: sets these groups to "run without asking" for this run. For clients and CI without dialogs. |
 | Other input | Shows an error and the help text. Exit code 2. |
 
 The help text lists each command with one line about its task. If no engine has a key, it also says
 `Run seo-webmaster-mcp setup to start.`
 
-`--no-ask` accepts `submit`, `visibility` and `access`, separated by commas. Other names stop the
-server with an error that lists the valid names.
+Only the configuration file of the user holds approval choices. No argument or environment variable
+changes them, because an agent can edit a project MCP entry. A client without dialogs needs no
+setting: its calls run (see "Clients without dialogs").
 
 ### `install`
 
@@ -152,9 +164,12 @@ server with an error that lists the valid names.
 4. Claude Code: run `claude mcp add` with user scope. Claude Desktop and Cursor: add one entry to
    the JSON file, keep all other entries, and write a backup first.
 5. The entry contains no key. The server reads the keys from the configuration file.
-6. The command in the entry matches how the user started the CLI: `npx -y
-   @itsaakashpatel/seo-webmaster-mcp` from npx, or the absolute path of a local install.
+6. The command: `npx -y @itsaakashpatel/seo-webmaster-mcp` if npx started the CLI (the path is in
+   an `_npx` folder, or `npm_execpath` is set). Else the absolute path of the installed command.
+   Never a path in the npx cache.
 7. If the server is already in the client, say so and change nothing.
+8. For Claude Desktop, tell the user to quit it first. If a JSON file is not valid, change nothing
+   and show the error.
 
 ## Configuration file
 
@@ -166,7 +181,10 @@ server with an error that lists the valid names.
 | Write | Only `setup` writes it. It writes a temporary file, then renames it. |
 | Errors | A file that is not valid stops the server with a message that shows no content. |
 
-- An environment variable that has a value has priority over the file.
+- An environment variable that has a value has priority over the file. Setup and `status` show
+  `set by environment variable <NAME>; the file value is not used` for each such value.
+- One configuration module outside `core` merges the file and the environment. Providers get keys
+  only from this module. No provider reads `process.env` or the file itself.
 - The keys are plain text. The setup says this before it saves.
 - The setup stores the path of the Google key file, not its content.
 - A running server reads the file only at the start. The setup tells the user to restart the client.
@@ -203,8 +221,13 @@ Choices: service account key file (recommended), Application Default Credentials
 4. Application Default Credentials: show the `gcloud auth application-default login` command with
    the scopes. Say that Google can block this sign-in for these scopes. The setup does not run it.
 5. Test: list the sites and show the count. For zero sites, show the step 3 instruction again.
-6. Explain that the Indexing API is optional, needs the `Owner` role and is only for `JobPosting`
-   and `BroadcastEvent` pages.
+6. Explain that the Indexing API is optional and only for `JobPosting` and `BroadcastEvent` pages.
+   Ask whether to configure it.
+7. If yes: show how to enable the Indexing API in the same Cloud project and how to add the service
+   account as `Owner` of each property. Recommend the key file, because Google can block ADC for
+   this scope.
+8. Test with a read call that gets the notification state of a site URL. An HTTP 404 means that the
+   access works. A 403 means that the API is off or the account is not `Owner`.
 
 ### Bing
 
@@ -236,7 +259,7 @@ Run without asking:
   [ ] Manage site access         can give control to another person
 ```
 
-1. Space selects. Enter goes back to the menu.
+1. Space selects. The screen has **Submit** and **Cancel**. Cancel keeps the earlier choices.
 2. To select `visibility` or `access`, the user also types the group name.
 3. The screen says what happens in clients without dialogs.
 
@@ -260,14 +283,19 @@ Run without asking:
 
 - Every tool is in exactly one group, and the group counts match this document.
 - The tool list with and without a Bing key.
-- Each row of the decision table and each dialog result. No request after decline, cancel or a
-  failed check.
-- Session approval: same group and site only.
-- Dialog values: control characters, length, lists, no secrets.
-- Each CLI command and exit code. `--no-ask` with valid and invalid names.
+- Each row of the decision table and each dialog result. No request after decline, cancel, timeout,
+  a dialog error or a failed check.
+- A client cancel during the dialog, and a cancel that arrives just after an accept.
+- Session approval: same group and site only. No `session` for `access` or for URLs of more than
+  one host.
+- Dialog values: control characters, length, lists, no secrets, before and after values.
+- The 13 tools listed without a Bing key are the expected ones.
+- Each CLI command and exit code. No argument or environment variable changes approvals.
 - File mode, temporary write, environment priority, and a file that is not valid.
 - Setup with scripted input and stubbed services: no key in any output, and Cancel writes nothing.
-- `install`: backup, other entries kept, no key in the entry.
+- `install`: backup, other entries kept, no key in the entry, npx detection, a JSON file that is not
+  valid.
+- Environment priority shown in setup and `status`.
 
 ## Not verified
 
