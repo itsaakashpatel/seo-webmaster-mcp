@@ -1,6 +1,6 @@
 # Bing Tool Specifications
 
-Status: **Draft**. No code implements this document yet.
+Status: **Implemented** in version 1.1.0.
 
 These tools cover the 62 operations of the Bing Webmaster API. One operation already exists: `get_feeds` is `list_sitemaps` with `engine: "bing"`. This document adds 61 tools:
 35 read tools and 26 write tools.
@@ -60,7 +60,8 @@ Four names do not follow the Bing method name:
 - Each class D tool needs `confirmSiteUrl`. It must be equal to `siteUrl`.
 - These URL inputs must belong to `siteUrl`: `url`, `urls`, `pageUrl`, `feedUrl`, `sourceUrl`,
   `delegatedUrl`, `searchUrl`, `deepLinkUrl`, `algoUrl`, `deepLink`. `targetUrl` and `masterUrl`
-  can point to a different site.
+  can point to a different site. A URL belongs to the site if its host is the site host or a
+  subdomain of it.
 - `bing_add_blocked_url` with `directory`, `fullRemoval` and the site root also needs
   `confirmFullSiteRemoval: true`.
 - `bing_add_site_role` rejects `isAdministrator` and `isReadOnly` if both are true.
@@ -330,7 +331,7 @@ Each object has `__type` = `<name>:#Microsoft.Bing.Webmaster.Api`.
 Each rule in this document needs a test. These tests are also necessary:
 - A stub that returns the request URL does not make the key appear in an error.
 - Each class has the annotations of the table above.
-- `tools/list` has all tools and stays inside a size budget.
+- `tools/list` has 74 tools and 110,000 characters or fewer.
 
 ### Release checklist
 - README: all tools and the risk of the write tools.

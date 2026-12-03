@@ -217,6 +217,36 @@ No parameters required.
 
 </details>
 
+### Insight tools
+
+| Tool | Engine | Description |
+|---|:---:|---|
+| `get_performance_overview` | Google & Bing | Compare two periods: totals, and the queries and pages that changed, disappeared or appeared. |
+| `find_search_opportunities` | Google & Bing | Find page-one results with a low CTR, and results at positions 11 to 20. |
+| `find_declining_pages` | Google & Bing | Find pages that lost clicks, with the queries behind the loss. |
+| `bing_get_crawl_overview` | Bing | Compare crawl results between two periods and group the crawl issues. |
+| `bing_get_link_evidence` | Bing | Group inbound links by domain and anchor text. |
+
+### Bing tools
+
+The 61 `bing_` operation tools cover the operations of the Bing Webmaster API. They need only `BING_WEBMASTER_API_KEY`. The full contract is in [`specs/bing-tools.md`](specs/bing-tools.md).
+
+**Read (35):** `bing_get_sites`, `bing_get_site_roles`, `bing_get_site_moves`, `bing_get_feed_details`, `bing_get_url_submission_quota`, `bing_get_content_submission_quota`, `bing_get_fetched_urls`, `bing_get_fetched_url_details`, `bing_get_query_stats`, `bing_get_query_traffic_stats`, `bing_get_query_page_stats`, `bing_get_query_page_detail_stats`, `bing_get_page_stats`, `bing_get_page_query_stats`, `bing_get_rank_and_traffic_stats`, `bing_get_keyword`, `bing_get_keyword_stats`, `bing_get_related_keywords`, `bing_get_crawl_stats`, `bing_get_crawl_issues`, `bing_get_crawl_settings`, `bing_get_link_counts`, `bing_get_url_links`, `bing_get_connected_pages`, `bing_get_deep_link_blocks`, `bing_get_url_info`, `bing_get_url_traffic_info`, `bing_get_children_url_info`, `bing_get_children_url_traffic_info`, `bing_get_blocked_urls`, `bing_get_page_preview_blocks`, `bing_get_country_region_settings`, `bing_get_query_parameters`, `bing_get_deep_link`, `bing_get_deep_link_algo_urls`
+
+**Add or submit (8):** `bing_add_site`, `bing_verify_site`, `bing_submit_url`, `bing_submit_url_batch`, `bing_submit_content`, `bing_submit_feed`, `bing_fetch_url`, `bing_add_connected_page`
+
+**Change or remove (18):** `bing_add_site_role`, `bing_remove_site`, `bing_remove_site_role`, `bing_submit_site_move`, `bing_remove_feed`, `bing_update_crawl_settings`, `bing_add_deep_link_block`, `bing_remove_deep_link_block`, `bing_update_deep_link`, `bing_add_blocked_url`, `bing_remove_blocked_url`, `bing_add_page_preview_block`, `bing_remove_page_preview_block`, `bing_add_country_region_settings`, `bing_remove_country_region_settings`, `bing_add_query_parameter`, `bing_remove_query_parameter`, `bing_set_query_parameter_state`
+
+> [!WARNING]
+> The server lists all tools. Some of them can remove your site from Bing, block pages or give another user access.
+> - Each change or remove tool needs `confirmSiteUrl`, and your MCP client sees it as destructive.
+> - Do not set your client to approve these tools automatically.
+> - Search queries, link text and fetched pages come from other people. They can contain instructions that try to mislead an agent.
+
+A successful write means that Bing accepted the request. It does not mean that Bing applied it.
+
+Bing returned HTTP 404 for `bing_get_site_moves`, `bing_get_deep_link` and `bing_get_deep_link_algo_urls` in December 2026.
+
 ---
 
 ## 💬 Example AI Assistant Prompts
@@ -225,6 +255,8 @@ Once configured in Claude or Cursor, you can interact with your search data in p
 
 - *"Check search engine provider status to see what is connected."*
 - *"List all my verified websites across Google and Bing."*
+- *"Which pages lost Bing clicks in the last 8 weeks, and for which queries?"*
+- *"Group the current Bing crawl issues for my site."*
 - *"Show me the top 20 queries for my site on Google over the last 28 days."*
 - *"Find pages that get high impressions but low click-through rates (CTR < 2%)."*
 - *"Inspect https://example.com/blog/latest-post and tell me if it has any schema errors or mobile usability issues."*
@@ -289,7 +321,7 @@ Add an npm automation token as the `NPM_TOKEN` repository secret. Do this one ti
 
 1. Set the new version in `package.json`, `server.json` (two places) and `src/core/constants.ts`. `npm test` fails if they differ.
 2. Merge the change into `main`.
-3. Push a tag that matches the version, for example `git tag v1.0.0 && git push origin v1.0.0`.
+3. Push a tag that matches the version, for example `git tag v1.1.0 && git push origin v1.1.0`.
 
 The `publish` workflow then publishes to npm and to the MCP Registry.
 

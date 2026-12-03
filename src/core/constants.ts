@@ -1,5 +1,5 @@
 export const SERVER_NAME = "seo-webmaster-mcp";
-export const SERVER_VERSION = "1.0.0";
+export const SERVER_VERSION = "1.1.0";
 export const USER_AGENT = `${SERVER_NAME}/${SERVER_VERSION}`;
 
 export const FETCH_TIMEOUT_MS = 15_000;

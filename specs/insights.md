@@ -1,6 +1,6 @@
 # Insight Tool Specifications
 
-Status: **Draft**. No code implements this document yet.
+Status: **Implemented** in version 1.1.0.
 
 This document defines five read-only tools that compare, rank and explain search data. The
 conventions in [`tools.md`](tools.md) apply to engines, site URLs, errors and dates, except where

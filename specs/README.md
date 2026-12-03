@@ -6,8 +6,8 @@ development (see `AGENTS.md`, section 3).
 | File | Covers |
 | --- | --- |
 | [`tools.md`](tools.md) | The inputs, behavior, errors, and limits of each MCP tool. |
-| [`insights.md`](insights.md) | Draft: the five insight tools that are not yet built. |
-| [`bing-tools.md`](bing-tools.md) | Draft: the Bing operations that are not yet built. |
+| [`insights.md`](insights.md) | The five insight tools. |
+| [`bing-tools.md`](bing-tools.md) | The Bing operation tools. |
 
 ## Rules
 

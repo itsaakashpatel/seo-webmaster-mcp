@@ -1,6 +1,6 @@
 {
   "name": "@itsaakashpatel/seo-webmaster-mcp",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Unified SEO & Webmaster MCP server for Google Search Console, Bing Webmaster Tools, and IndexNow",
   "mcpName": "io.github.itsaakashpatel/seo-webmaster",
   "main": "build/index.js",
@@ -50,6 +50,7 @@
     "build",
     "server.json",
     "README.md",
+    "CHANGELOG.md",
     "LICENSE"
   ],
   "dependencies": {
