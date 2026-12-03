@@ -79,3 +79,12 @@ export function parseUrlList(raw: string): string[] {
   }
   return toStringList(isRecord(parsed) ? parsed.urls : parsed);
 }
+
+/** Returns the URLs whose host is not the host of the site or a subdomain of it. */
+export function urlsOutsideSite(urls: readonly string[], siteUrl: string): string[] {
+  const site = parseHttpUrl(siteUrl)?.hostname.toLowerCase();
+  return urls.filter((url) => {
+    const host = parseHttpUrl(url)?.hostname.toLowerCase();
+    return !site || !host || (host !== site && !host.endsWith(`.${site}`));
+  });
+}

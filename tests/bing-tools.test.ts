@@ -84,7 +84,11 @@ test("the server lists every Bing read tool, with names and annotations that fol
   const names = new Set(BING_READ_TOOLS.map((tool) => tool.name));
   const added = tools.filter((tool) => names.has(tool.name));
   assert.equal(added.length, 35);
-  assert.ok(tools.every((t) => V1_TOOLS.includes(t.name) || /^(bing_)?(get|find)_/.test(t.name)));
+  // Every tool after version 1.0 follows `verb_noun` or `bing_verb_noun`.
+  const verbs = /^(bing_)?(get|find|add|remove|update|set|submit|verify|fetch)_[a-z_]+$/;
+  assert.ok(tools.every((t) => V1_TOOLS.includes(t.name) || verbs.test(t.name)));
+  assert.equal(tools.length, 74);
+  assert.ok(JSON.stringify(tools).length <= 110_000, "tools/list is over its size budget");
   for (const tool of added) {
     assert.match(tool.name, /^bing_get_[a-z]+(_[a-z]+)*$/);
     assert.ok(tool.title && tool.description && tool.outputSchema, tool.name);

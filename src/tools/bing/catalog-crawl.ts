@@ -1,36 +1,14 @@
 import { z } from "zod";
+import { wireNames, wireNumber, wireObject, type WireField } from "../../providers/bing/wire.js";
 import { RESULT_PAGE, SITE, SITE_AND_URL } from "./inputs.js";
 import type { BingReadTool, ToolArgs } from "./read-tool.js";
 
-/** Each list has the names and, at the same index, the Bing numbers. */
-const FILTERS = {
-  crawlDate: [
-    ["any", "lastWeek", "lastTwoWeeks", "lastThreeWeeks"],
-    [0, 1, 2, 4],
-  ],
-  discoveredDate: [
-    ["any", "lastWeek", "lastMonth"],
-    [0, 1, 2],
-  ],
-  docFlags: [
-    ["any", "blockedByRobotsTxt", "malware"],
-    [0, 1, 2],
-  ],
-  httpCode: [
-    ["any", "2xx", "3xx", "301", "302", "4xx", "5xx", "other"],
-    [0, 1, 2, 4, 8, 16, 32, 64],
-  ],
-} as const;
-
-/** An omitted filter means `any`, which is 0. */
-function filterInput<T extends string>([names, numbers]: readonly [
-  readonly T[],
-  readonly number[],
-]) {
+/** An omitted filter means `any`. */
+function filterInput(field: WireField) {
   return z
-    .enum(names)
+    .enum(wireNames(field))
     .optional()
-    .transform((name) => (name === undefined ? 0 : numbers[names.indexOf(name)]));
+    .transform((name) => wireNumber(field, name ?? "any"));
 }
 
 /** The zod transform already turned each filter name into its Bing number. */
@@ -44,13 +22,12 @@ function toChildrenBody({
     siteUrl,
     url,
     page: resultPage,
-    filterProperties: {
-      __type: "FilterProperties:#Microsoft.Bing.Webmaster.Api",
+    filterProperties: wireObject("FilterProperties", {
       CrawlDateFilter: filters.crawlDate,
       DiscoveredDateFilter: filters.discoveredDate,
       DocFlagsFilters: filters.docFlags,
       HttpCodeFilters: filters.httpCode,
-    },
+    }),
   };
 }
 
@@ -137,10 +114,10 @@ export const CRAWL_AND_URL_READ_TOOLS: readonly BingReadTool[] = [
     inputs: {
       ...SITE_AND_URL,
       resultPage: RESULT_PAGE,
-      crawlDate: filterInput(FILTERS.crawlDate),
-      discoveredDate: filterInput(FILTERS.discoveredDate),
-      docFlags: filterInput(FILTERS.docFlags),
-      httpCode: filterInput(FILTERS.httpCode),
+      crawlDate: filterInput("crawlDate"),
+      discoveredDate: filterInput("discoveredDate"),
+      docFlags: filterInput("docFlags"),
+      httpCode: filterInput("httpCode"),
     },
     output: "resultPage",
     toBody: toChildrenBody,
