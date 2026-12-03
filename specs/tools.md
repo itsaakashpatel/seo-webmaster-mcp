@@ -65,6 +65,8 @@ Read-only (`readOnlyHint: true`, `openWorldHint: true`).
 2. Probe Google Application Default Credentials with a 2-second timeout if explicit credentials are not set.
 3. Return a Markdown table listing Provider name, Engine identifier, Connection status (`Connected` or `Not Configured`), and Auth Method.
 4. For every provider that is not configured, append the full setup guide to the output.
+5. Append an `Approvals` section. It shows whether the client supports approval dialogs, the choice for each group (`submit`, `visibility`, `access`: `ask first` or `run without asking`) and that `read` always runs. If the client has no dialogs, the section ends with the warning of [`permissions-and-cli.md`](permissions-and-cli.md).
+6. Read credentials through the configuration module. An environment variable has priority over the configuration file.
 
 ### Errors
 - Returns `Error checking engine status: <message>` if the status collection fails.
@@ -295,8 +297,8 @@ Submit (not read-only, not destructive, idempotent; `readOnlyHint: false`, `dest
 | --- | --- | --- | --- | --- |
 | `host` | string | Yes | - | Bare domain name of the site (for example, `example.com`). Protocol, port, and trailing slashes are removed. |
 | `urls` | string | Yes | - | Comma-separated list, newline-separated list, JSON array of strings, or JSON object with a `urls` array. Maximum 10,000 URLs. |
-| `key` | string | No | - | IndexNow API key. If omitted, reads from `INDEXNOW_KEY` environment variable. |
-| `keyLocation` | string | No | - | Full HTTP or HTTPS URL to the key file if not hosted at the site root. If omitted, reads from `INDEXNOW_KEY_LOCATION` environment variable. |
+| `key` | string | No | - | IndexNow API key. If omitted, reads from the `INDEXNOW_KEY` environment variable, then from the configuration file. |
+| `keyLocation` | string | No | - | Full HTTP or HTTPS URL to the key file if not hosted at the site root. If omitted, reads from the `INDEXNOW_KEY_LOCATION` environment variable, then from the configuration file. |
 
 ### Behavior
 1. Normalize `host`: strip protocol (`http://` or `https://`), path, port, and trailing dots, and convert to lowercase.
@@ -306,17 +308,19 @@ Submit (not read-only, not destructive, idempotent; `readOnlyHint: false`, `dest
 5. Validate that all submitted URLs are valid HTTP or HTTPS URLs and belong to the normalized `host`.
 6. Validate that `keyLocation` is a valid HTTP or HTTPS URL if provided.
 7. Enforce that the number of deduplicated URLs is between 1 and 10,000.
-8. Send an HTTP POST request to `https://api.indexnow.org/indexnow` with a JSON payload containing `host`, `key`, `urlList`, and optional `keyLocation`.
-9. Handle HTTP response status codes:
+8. Ask for approval (group `submit`, see [`permissions-and-cli.md`](permissions-and-cli.md)). The dialog shows the URLs and `keyLocation`. It never shows the key. A decline, a cancel or a failed check sends nothing.
+9. Send an HTTP POST request to `https://api.indexnow.org/indexnow` with a JSON payload containing `host`, `key`, `urlList`, and optional `keyLocation`.
+10. Handle HTTP response status codes:
    - 200: URLs submitted and processed.
    - 202: URLs received; key validation will proceed asynchronously.
    - 400: Invalid format.
    - 403: Forbidden (key invalid or not hosted at expected location).
    - 422: Unprocessable entity (URLs do not belong to host or key mismatch).
    - 429: Rate limited.
-10. Return a Markdown summary displaying Host, Submitted Count, Status Code, Status Message, and the first 10 submitted URLs.
+11. Return a Markdown summary displaying Host, Submitted Count, Status Code, Status Message, and the first 10 submitted URLs. If the client has no dialogs, the first risky result of the session starts with the warning of `permissions-and-cli.md`.
 
 ### Errors
+- Returns `The user rejected submit_urls_indexnow. Do not call it again unless the user asks.` or `The user did not approve submit_urls_indexnow.` (no prefix) if the user declines or cancels the approval dialog.
 - Returns `IndexNow submission error: IndexNow is not configured...` if no key is provided or found in the environment.
 - Returns `IndexNow submission error: Invalid host "<host>". Use a bare domain like "example.com".`
 - Returns `IndexNow submission error: No valid URLs provided to submit.` if URL input is empty.
@@ -352,14 +356,16 @@ Submit with quota (not read-only, destructive because `URL_DELETED` asks Google 
 3. Enforce that the number of deduplicated URLs is between 1 and 200.
 4. Validate that all URLs are valid HTTP or HTTPS URLs.
 5. Check credentials from `GOOGLE_SERVICE_ACCOUNT_KEY` (or `GOOGLE_SERVICE_ACCOUNT_JSON`), `GOOGLE_APPLICATION_CREDENTIALS`, or Application Default Credentials. If none is available, fail with the Google Indexing setup guide.
-6. Divide URLs into sequential batches of 5 URLs.
-7. Execute requests in parallel within each batch of 5.
-8. If any request returns HTTP 429 (Quota exceeded), mark all remaining URLs across all subsequent batches as skipped (status 429) without making network calls.
-9. Collect per-URL results containing URL, notification type, success status, status code, response message, and notification timestamp if returned.
-10. If zero URLs succeed, mark the overall tool response as an error (`isError: true`).
-11. Render a Markdown summary with Notification Type, Submitted Count, Succeeded Count, Failed Count, eligibility reminders, quota reminders, and per-URL results for up to 20 URLs.
+6. Ask for approval, after the checks above and before the first request. The group is `submit`. For `URL_DELETED` the group is `visibility`. See [`permissions-and-cli.md`](permissions-and-cli.md). A decline, a cancel or a failed check sends nothing.
+7. Divide URLs into sequential batches of 5 URLs.
+8. Execute requests in parallel within each batch of 5.
+9. If any request returns HTTP 429 (Quota exceeded), mark all remaining URLs across all subsequent batches as skipped (status 429) without making network calls.
+10. Collect per-URL results containing URL, notification type, success status, status code, response message, and notification timestamp if returned.
+11. If zero URLs succeed, mark the overall tool response as an error (`isError: true`).
+12. Render a Markdown summary with Notification Type, Submitted Count, Succeeded Count, Failed Count, eligibility reminders, quota reminders, and per-URL results for up to 20 URLs.
 
 ### Errors
+- Returns `The user rejected submit_urls_google. Do not call it again unless the user asks.` or `The user did not approve submit_urls_google.` (no prefix) if the user declines or cancels the approval dialog.
 - Returns `Google indexing error: Google Indexing API is not configured or not enabled...` if credentials are not configured.
 - Returns `Google indexing error: No valid URLs provided to submit.` if the URL list is empty.
 - Returns `Google indexing error: Too many URLs (<count>). Google Indexing API allows max 200 per call (default daily quota is 200). Split into smaller batches.` if URL count exceeds 200.

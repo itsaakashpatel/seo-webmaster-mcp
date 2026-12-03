@@ -1,4 +1,5 @@
 import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
+import { isBingConfigured } from "../providers/bing/auth.js";
 import { registerBingTools } from "./bing/index.js";
 import { registerEngineStatusTool } from "./engine-status.js";
 import { registerGetSitemapTool } from "./get-sitemap.js";
@@ -14,6 +15,7 @@ import { registerSearchAnalyticsTool } from "./search-analytics.js";
 import { registerSubmitGoogleUrlsTool } from "./submit-google.js";
 import { registerSubmitUrlsTool } from "./submit-urls.js";
 
+/** These tools are always listed. A Bing tool without a key reports the missing key. */
 const TOOL_REGISTRARS: ReadonlyArray<(server: McpServer) => void> = [
   registerEngineStatusTool,
   registerListSitesTool,
@@ -30,9 +32,15 @@ const TOOL_REGISTRARS: ReadonlyArray<(server: McpServer) => void> = [
   registerBingLinkEvidenceTool,
 ];
 
+/**
+ * Registers 13 tools. It adds the 61 Bing operation tools only when Bing has a key. The list
+ * does not change while the server runs.
+ */
 export function registerAllTools(server: McpServer): void {
   for (const register of TOOL_REGISTRARS) {
     register(server);
   }
-  registerBingTools(server);
+  if (isBingConfigured()) {
+    registerBingTools(server);
+  }
 }

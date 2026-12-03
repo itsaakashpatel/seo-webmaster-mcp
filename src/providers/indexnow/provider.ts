@@ -34,7 +34,7 @@ export interface IndexNowOptions {
   readonly keyLocation?: string;
 }
 
-interface IndexNowPayload {
+export interface IndexNowPayload {
   readonly host: string;
   readonly key: string;
   readonly urlList: readonly string[];
@@ -76,7 +76,8 @@ function validateKeyLocation(raw: string | undefined): string | undefined {
   return keyLocation || undefined;
 }
 
-function buildPayload(options: IndexNowOptions): IndexNowPayload {
+/** Checks the options and builds the request. It sends nothing. */
+export function prepareIndexNow(options: IndexNowOptions): IndexNowPayload {
   const key = readKey(options.key);
   if (!key) {
     throw new Error(INDEXNOW_SETUP_GUIDE);
@@ -102,7 +103,11 @@ function describeStatus(status: number, body: string): string {
 export async function submitToIndexNow(
   options: IndexNowOptions,
 ): Promise<IndexNowSubmissionResult> {
-  const payload = buildPayload(options);
+  return sendIndexNow(prepareIndexNow(options));
+}
+
+/** Sends a request that `prepareIndexNow` built. */
+export async function sendIndexNow(payload: IndexNowPayload): Promise<IndexNowSubmissionResult> {
   const res = await fetchWithTimeout(INDEXNOW_ENDPOINT, {
     method: "POST",
     headers: { "Content-Type": "application/json; charset=utf-8", "User-Agent": USER_AGENT },

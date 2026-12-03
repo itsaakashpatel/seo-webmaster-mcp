@@ -14,6 +14,17 @@ export class HttpError extends Error {
   }
 }
 
+/**
+ * The user did not approve a call, or the approval failed. The message is the full text of the
+ * tool result, so the error boundary adds no prefix.
+ */
+export class ApprovalError extends Error {
+  constructor(message: string) {
+    super(message);
+    this.name = "ApprovalError";
+  }
+}
+
 function toStatus(value: unknown): number | undefined {
   if (typeof value === "number" && Number.isInteger(value)) {
     return value;

@@ -22,7 +22,8 @@ export interface GoogleIndexingOptions {
   readonly type?: GoogleIndexingType;
 }
 
-function validateUrls(urls: readonly string[]): string[] {
+/** Checks and deduplicates the URLs. Throws before any request. */
+export function validateGoogleIndexingUrls(urls: readonly string[]): string[] {
   const unique = dedupeUrls(urls);
   if (unique.length === 0) {
     throw new Error("No valid URLs provided to submit.");
@@ -84,6 +85,13 @@ function skipped(url: string, type: GoogleIndexingType): GoogleIndexingItemResul
   };
 }
 
+/** Throws the setup guide when no Google credentials exist. */
+export async function assertGoogleIndexingReady(): Promise<void> {
+  if (!(await detectGoogleCredentials())) {
+    throw new Error(GOOGLE_INDEXING_SETUP_GUIDE);
+  }
+}
+
 /**
  * Publishes URL notifications in batches of 5 parallel requests. After the first 429 (quota
  * exhausted) response, the remaining URLs are reported as skipped and are not sent.
@@ -92,10 +100,8 @@ export async function submitToGoogleIndexing({
   urls,
   type = "URL_UPDATED",
 }: GoogleIndexingOptions): Promise<GoogleIndexingSubmissionResult> {
-  const unique = validateUrls(urls);
-  if (!(await detectGoogleCredentials())) {
-    throw new Error(GOOGLE_INDEXING_SETUP_GUIDE);
-  }
+  const unique = validateGoogleIndexingUrls(urls);
+  await assertGoogleIndexingReady();
   const client = getIndexingClient();
   const items: GoogleIndexingItemResult[] = [];
   for (const batch of chunk(unique, BATCH_CONCURRENCY)) {

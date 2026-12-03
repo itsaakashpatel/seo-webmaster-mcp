@@ -37,7 +37,18 @@ const SAMPLE_ARGS: Record<string, unknown> = {
 
 async function connect(): Promise<Client> {
   const server = new McpServer({ name: "test", version: "1.0.0" });
-  registerAllTools(server);
+  // The server lists the Bing tools only when Bing has a key at the start.
+  const originalKey = process.env.BING_WEBMASTER_API_KEY;
+  process.env.BING_WEBMASTER_API_KEY = "dummy-key-for-test";
+  try {
+    registerAllTools(server);
+  } finally {
+    if (originalKey === undefined) {
+      delete process.env.BING_WEBMASTER_API_KEY;
+    } else {
+      process.env.BING_WEBMASTER_API_KEY = originalKey;
+    }
+  }
   const client = new Client({ name: "test", version: "1.0.0" });
   const [clientSide, serverSide] = InMemoryTransport.createLinkedPair();
   await Promise.all([server.connect(serverSide), client.connect(clientSide)]);

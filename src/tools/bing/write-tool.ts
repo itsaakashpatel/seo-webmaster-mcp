@@ -1,5 +1,8 @@
 import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { z } from "zod";
+import { prependNotice, requireApproval, type ApprovalRequest } from "../../approvals/gate.js";
+import { siteOfSiteUrl, visibleFields } from "../../approvals/format.js";
+import { groupOf, toolMeta } from "../../approvals/groups.js";
 import { getErrorCode, getErrorMessage } from "../../core/errors.js";
 import { fieldList } from "../../core/markdown.js";
 import { okStructured, type ToolResult } from "../../core/responses.js";
@@ -8,7 +11,7 @@ import { urlsOutsideSite } from "../../core/urls.js";
 import { sanitizeValue, UNTRUSTED_NOTICE } from "../../core/untrusted.js";
 import { BING_SETUP_GUIDE, isBingConfigured } from "../../providers/bing/auth.js";
 import { sendBingWrite } from "../../providers/bing/writes.js";
-import { withErrorBoundary } from "../shared.js";
+import { withErrorBoundary, type ToolExtra } from "../shared.js";
 import { formatValue } from "./render.js";
 import type { ToolArgs } from "./read-tool.js";
 
@@ -96,12 +99,39 @@ function toSendError(error: unknown, args: ToolArgs): Error {
   return new Error(`${message}${note}`);
 }
 
-async function runWriteTool(tool: BingWriteTool, args: ToolArgs): Promise<ToolResult> {
+function approvalRequest(
+  tool: BingWriteTool,
+  args: ToolArgs,
+  request: WriteRequest,
+  signal: AbortSignal,
+): ApprovalRequest {
+  const site = siteOfSiteUrl(String(args.siteUrl));
+  return {
+    tool: tool.name,
+    group: groupOf(tool.name),
+    siteLabel: site.label,
+    sessionKey: site.sessionKey,
+    fields: visibleFields(args),
+    before: request.before,
+    after: request.after,
+    signal,
+  };
+}
+
+async function runWriteTool(
+  server: McpServer,
+  tool: BingWriteTool,
+  args: ToolArgs,
+  signal: AbortSignal,
+): Promise<ToolResult> {
   if (!isBingConfigured()) {
     throw new Error(BING_SETUP_GUIDE);
   }
+  // Order: input checks, reads that the write needs, the approval, and then the request.
   checkInputs(tool, args);
-  const { body, before = null, after = null } = await (tool.prepare ?? defaultRequest)(args);
+  const request = await (tool.prepare ?? defaultRequest)(args);
+  const outcome = await requireApproval(server, approvalRequest(tool, args, request, signal));
+  const { body, before = null, after = null } = request;
   try {
     await sendBingWrite(tool.method, body);
   } catch (err: unknown) {
@@ -118,7 +148,8 @@ async function runWriteTool(tool: BingWriteTool, args: ToolArgs): Promise<ToolRe
       : []),
   ].join("\n");
   const siteUrl = String(args.siteUrl);
-  return okStructured(text, { operation: tool.method, siteUrl, sent, before, after });
+  const result = okStructured(text, { operation: tool.method, siteUrl, sent, before, after });
+  return prependNotice(result, outcome);
 }
 
 export function registerBingWriteTool(server: McpServer, tool: BingWriteTool): void {
@@ -136,6 +167,7 @@ export function registerBingWriteTool(server: McpServer, tool: BingWriteTool): v
       description: tool.description,
       inputSchema,
       outputSchema: OUTPUT_SCHEMA,
+      _meta: toolMeta(tool.name),
       annotations: {
         readOnlyHint: false,
         destructiveHint: tool.kind === "change",
@@ -143,6 +175,8 @@ export function registerBingWriteTool(server: McpServer, tool: BingWriteTool): v
         openWorldHint: true,
       },
     },
-    withErrorBoundary(`Error in ${tool.name}`, (args: ToolArgs) => runWriteTool(tool, args)),
+    withErrorBoundary(`Error in ${tool.name}`, (args: ToolArgs, extra: ToolExtra) =>
+      runWriteTool(server, tool, args, extra.signal),
+    ),
   );
 }

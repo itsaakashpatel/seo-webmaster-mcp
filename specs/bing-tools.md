@@ -13,8 +13,8 @@ and `dnsVerificationCode`. An agent needs these codes to verify a site.
 | Decision | Reason |
 | --- | --- |
 | One tool for each operation, with the prefix `bing_`. | Each tool has exact inputs and exact annotations. |
-| The server lists every tool. The only variables are the credentials. | Users set one key and get everything. |
-| No write switch. Safety comes from annotations and confirmation inputs. | The same reason. The MCP client asks the user before a destructive call. |
+| The server lists the 61 Bing operation tools only when Bing has a key. It always lists the other 13 tools. | A user without a Bing key does not see tools that cannot work. The list does not change while the server runs. |
+| No write switch. Safety comes from annotations, confirmation inputs and the approval dialog of [`permissions-and-cli.md`](permissions-and-cli.md). | The server asks the user before a risky call, unless the user chose "run without asking". |
 | The scope grows beyond the first 8 tools. | Users want all operations of the Bing Webmaster API. |
 | No cache. | It keeps results current and the code simple. Each list page downloads the Bing list again, so two pages can disagree. |
 
@@ -22,8 +22,9 @@ and `dnsVerificationCode`. An agent needs these codes to verify a site.
 
 ### Names and availability
 - Each tool name follows the naming rules below. Each tool has a `title`.
-- The server lists all tools. No variable hides a tool.
-- Without `BING_WEBMASTER_API_KEY`, a Bing tool returns the setup guide.
+- The server lists the 61 Bing operation tools only when Bing has a key at the start. The key comes from `BING_WEBMASTER_API_KEY` or from the configuration file.
+- The server always lists the other 13 tools. `bing_get_crawl_overview` and `bing_get_link_evidence` return the setup guide when Bing has no key.
+- The list does not change while the server runs. After the user sets a key, the user restarts the client.
 
 ### Naming
 | Rule | Example |
@@ -65,6 +66,7 @@ Four names do not follow the Bing method name:
 - `bing_add_blocked_url` with `directory`, `fullRemoval` and the site root also needs
   `confirmFullSiteRemoval: true`.
 - `bing_add_site_role` rejects `isAdministrator` and `isReadOnly` if both are true.
+- Before the request, the server asks the user in an approval dialog, unless the user chose "run without asking". Each write tool is in one approval group. See [`permissions-and-cli.md`](permissions-and-cli.md).
 - No output repeats an `authenticationCode` that was an input.
 - The server never retries a request. After a timeout of a write, the error states that the
   result is unknown.
