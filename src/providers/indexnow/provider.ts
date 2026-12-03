@@ -1,4 +1,5 @@
 import { MAX_INDEXNOW_URLS, USER_AGENT } from "../../core/constants.js";
+import { getSetting } from "../../config/index.js";
 import { HttpError } from "../../core/errors.js";
 import { fetchWithTimeout, readBodyText } from "../../core/http.js";
 import type { IndexNowSubmissionResult } from "../../core/types.js";
@@ -13,7 +14,7 @@ export const INDEXNOW_SETUP_GUIDE = [
   "To configure:",
   "1. Generate an IndexNow key (a 32-character hex or alphanumeric string, e.g. at https://www.bing.com/indexnow).",
   "2. Host a text file with your key name at your site root: `https://example.com/<your-key>.txt` containing only the key.",
-  "3. Set the `INDEXNOW_KEY` environment variable in your MCP client configuration.",
+  "3. Run `npx -y @itsaakashpatel/seo-webmaster-mcp setup`, or set the `INDEXNOW_KEY` environment variable in your MCP client configuration.",
   "4. (Optional) Set `INDEXNOW_KEY_LOCATION` if your key file is located at a custom subpath.",
 ].join("\n");
 
@@ -41,7 +42,7 @@ interface IndexNowPayload {
 }
 
 function readKey(key: string | undefined): string | undefined {
-  return (key || process.env.INDEXNOW_KEY)?.trim() || undefined;
+  return key?.trim() || getSetting("indexNowKey");
 }
 
 export function isIndexNowConfigured(): boolean {
@@ -68,7 +69,7 @@ function validateUrls(urls: readonly string[], host: string): string[] {
 }
 
 function validateKeyLocation(raw: string | undefined): string | undefined {
-  const keyLocation = (raw || process.env.INDEXNOW_KEY_LOCATION)?.trim();
+  const keyLocation = raw?.trim() || getSetting("indexNowKeyLocation");
   if (keyLocation && !parseHttpUrl(keyLocation)) {
     throw new Error(`Invalid keyLocation "${keyLocation}": must be a full http(s) URL.`);
   }

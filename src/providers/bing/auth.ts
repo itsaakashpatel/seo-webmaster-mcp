@@ -4,6 +4,7 @@ import { isRecord } from "../../core/guards.js";
 import { ensureOk, fetchWithTimeout, readJsonSafe } from "../../core/http.js";
 import { createRateLimiter } from "../../core/rate-limit.js";
 import { redactSecret } from "../../core/secrets.js";
+import { getSetting } from "../../config/index.js";
 
 const BING_API_BASE = "https://ssl.bing.com/webmaster/api.svc/json";
 
@@ -14,12 +15,13 @@ export const BING_SETUP_GUIDE = [
   "1. Sign in to Bing Webmaster Tools (https://www.bing.com/webmasters).",
   "2. Navigate to Settings (top right gear icon) → API Access → API Key.",
   "3. Generate an API Key and copy it.",
-  "4. Set the `BING_WEBMASTER_API_KEY` environment variable in your MCP client configuration.",
-  "5. Ensure your site is added and verified in Bing Webmaster Tools.",
+  "4. Run `npx -y @itsaakashpatel/seo-webmaster-mcp setup` and paste the key, or set the `BING_WEBMASTER_API_KEY` environment variable in your MCP client configuration.",
+  "5. Restart your MCP client. The server lists the Bing tools only when it starts with a key.",
+  "6. Ensure your site is added and verified in Bing Webmaster Tools.",
 ].join("\n");
 
 function readApiKey(): string | undefined {
-  return process.env.BING_WEBMASTER_API_KEY?.trim() || undefined;
+  return getSetting("bingApiKey");
 }
 
 export function isBingConfigured(): boolean {
@@ -52,8 +54,11 @@ const acquireSlot = createRateLimiter({ limit: BING_REQUESTS_PER_SECOND, interva
  * Sends one request, with no retry, and unwraps the `{ d: ... }` envelope. The API key is removed
  * from the response body before any code reads it, so no error or result can show it.
  */
-async function bingRequest(method: string, request: BingRequest): Promise<unknown> {
-  const apiKey = readApiKey();
+async function bingRequest(
+  method: string,
+  request: BingRequest,
+  apiKey: string | undefined = readApiKey(),
+): Promise<unknown> {
   if (!apiKey) {
     throw new Error(BING_SETUP_GUIDE);
   }
@@ -72,6 +77,12 @@ async function bingRequest(method: string, request: BingRequest): Promise<unknow
   const safe = new Response(redactSecret(await res.text(), apiKey), { status: res.status });
   const json = await readJsonSafe(await ensureOk(safe, "Bing Webmaster API"));
   return isRecord(json) && "d" in json ? json.d : json;
+}
+
+/** Lists the sites of a key that is not saved yet. Setup uses this to test a key. */
+export async function countBingSitesForKey(apiKey: string): Promise<number> {
+  const sites = await withBingErrors(() => bingRequest("GetUserSites", {}, apiKey));
+  return Array.isArray(sites) ? sites.length : 0;
 }
 
 /** Calls a Bing method that reads with `GET`. */

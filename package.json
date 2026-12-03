@@ -21,7 +21,7 @@
     "lint:fix": "oxlint --fix",
     "format": "oxfmt --write src tests",
     "format:check": "oxfmt --check src tests",
-    "test": "npm run build && tsc -p tsconfig.test.json && node --test 'tests/**/*.test.ts'",
+    "test": "npm run build && tsc -p tsconfig.test.json && node --import ./tests/setup-env.ts --test 'tests/**/*.test.ts'",
     "prepare": "npm run build"
   },
   "repository": {
