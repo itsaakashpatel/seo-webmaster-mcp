@@ -29,7 +29,7 @@ export function parseBingDate(raw: unknown): string | undefined {
 export function toSiteInfo(site: BingRecord): SiteInfo {
   return {
     siteUrl: asString(site.Url, ""),
-    permissionLevel: asString(site.Role, "SiteOwner"),
+    permissionLevel: asString(site.Role, "Unknown"),
     engine: "bing",
   };
 }
