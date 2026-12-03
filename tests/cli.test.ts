@@ -25,6 +25,10 @@ function makeContext(overrides: Partial<CliContext> = {}) {
         calls.push("status");
         return EXIT_OK;
       },
+      setup: async () => {
+        calls.push("setup");
+        return EXIT_OK;
+      },
     },
     ...overrides,
   };
@@ -35,6 +39,7 @@ test("parseCliArguments reads commands and flags", () => {
   assert.deepEqual(parseCliArguments([]), { kind: "bare" });
   assert.deepEqual(parseCliArguments(["serve"]), { kind: "command", command: "serve" });
   assert.deepEqual(parseCliArguments(["status"]), { kind: "command", command: "status" });
+  assert.deepEqual(parseCliArguments(["setup"]), { kind: "command", command: "setup" });
   assert.deepEqual(parseCliArguments(["--help"]), { kind: "help" });
   assert.deepEqual(parseCliArguments(["-h"]), { kind: "help" });
   assert.deepEqual(parseCliArguments(["-v"]), { kind: "version" });

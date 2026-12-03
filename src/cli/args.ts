@@ -1,6 +1,6 @@
 import { parseArgs } from "node:util";
 
-export const COMMANDS = ["serve", "status"] as const;
+export const COMMANDS = ["serve", "setup", "status"] as const;
 export type CommandName = (typeof COMMANDS)[number];
 
 /** What the user asked for. `bare` means that the user gave no command. */

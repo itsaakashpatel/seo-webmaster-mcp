@@ -21,7 +21,7 @@ export interface CliContext {
 export function baseCommands(
   serve: () => Promise<void>,
   out: (text: string) => void,
-): Record<CommandName, () => Promise<number>> {
+): Pick<Record<CommandName, () => Promise<number>>, "serve" | "status"> {
   return {
     serve: async () => {
       await serve();

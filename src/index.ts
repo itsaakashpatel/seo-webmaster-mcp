@@ -9,12 +9,13 @@ const out = (text: string): void => console.log(text);
 const err = (text: string): void => console.error(text);
 
 async function main(): Promise<number> {
+  const stdinIsTerminal = process.stdin.isTTY === true;
   return runCli(process.argv.slice(2), {
-    stdinIsTerminal: process.stdin.isTTY === true,
+    stdinIsTerminal,
     anyEngineConfigured: isAnyEngineConfigured,
     out,
     err,
-    ...createCommands(out),
+    ...createCommands({ out, err, stdinIsTerminal }),
   });
 }
 
