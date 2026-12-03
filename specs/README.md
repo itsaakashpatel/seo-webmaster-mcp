@@ -8,7 +8,7 @@ development (see `AGENTS.md`, section 3).
 | [`tools.md`](tools.md) | The inputs, behavior, errors, and limits of each MCP tool. |
 | [`insights.md`](insights.md) | The five insight tools. |
 | [`bing-tools.md`](bing-tools.md) | The Bing operation tools. |
-| [`permissions-and-cli.md`](permissions-and-cli.md) | Draft: permission groups, the CLI and the setup. |
+| [`permissions-and-cli.md`](permissions-and-cli.md) | Draft: approvals, the CLI and the setup. |
 
 ## Rules
 
