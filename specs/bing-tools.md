@@ -120,6 +120,7 @@ in every error and every output. This rule also applies to response bodies that 
 - Dates are ISO 8601 in UTC.
 - An enumerated number becomes its name. A flag field becomes a list of names. The server shows
   an unknown number or bit as `unknown(n)`.
+- Bing sends `-1` for a position that it does not have. The server returns `null`.
 - A value that Bing does not send is `null`. It is never 0. If `bing_get_keyword` returns no data,
   the text says `No data`.
 - A write tool returns the operation, the site and the values that it sent. Success means that
@@ -133,6 +134,8 @@ in every error and every output. This rule also applies to response bodies that 
   `nextOffset`.
 - `bing_get_link_counts`, `bing_get_url_links`, `bing_get_children_url_info` and
   `bing_get_children_url_traffic_info` take only `resultPage`, because Bing makes the pages.
+  The two link tools return one object with its list and `totalPages`. The two child URL tools
+  return `items` and `resultPage`.
 
 ### Errors
 The prefix is `Error in <tool name>`. Bing errors follow the rules in [`tools.md`](tools.md).
@@ -352,6 +355,19 @@ Each rule in this document needs a test. These tests are also necessary:
 - The same new version in `package.json`, `server.json` and the server constant.
 - `CHANGELOG.md`.
 - Names, inputs and outputs of version 1.0 do not change. New fields only add.
+
+#### Verified with real responses (December 2026)
+- `GetQueryStats` and `GetPageStats` return weekly rows, dated on Fridays, for about 15 months.
+- `GetRankAndTrafficStats` returns daily rows for about 15 months.
+- `GetCrawlStats` returns daily rows for 180 days.
+- `GetSiteMoves`, `GetDeepLink` and `GetDeepLinkAlgoUrls` return HTTP 404. The tool descriptions
+  say so.
+- `GetUserSites` sends no role. The type name of a site role object is `SiteRoles`, not
+  `SiteRole`.
+- `country` `us` with `language` `en-US` is valid for the keyword methods.
+- `GetFeedDetails` returns a list.
+
+Some test responses come from the library models, because Bing returned no rows for the test site.
 
 ### Not verified
 Recorded responses must confirm these points before the related tool ships:

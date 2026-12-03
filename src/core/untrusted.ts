@@ -10,6 +10,8 @@ const CONTROL_CHARS_RE = /[\u0000-\u0008\u000B-\u001F\u007F-\u009F]/g;
 
 export interface SanitizeOptions {
   readonly maxLength?: number;
+  /** A larger or smaller limit for some fields. The result also gets `<field>Length`. */
+  readonly fieldLengths?: Readonly<Record<string, number>>;
 }
 
 export function sanitizeText(
@@ -32,6 +34,21 @@ export function sanitizeValue(value: unknown, options?: SanitizeOptions): unknow
     return value;
   }
   return Object.fromEntries(
-    Object.entries(value).map(([key, item]) => [key, sanitizeValue(item, options)]),
+    Object.entries(value).flatMap(([key, item]) => sanitizeEntry(key, item, options)),
   );
+}
+
+function sanitizeEntry(
+  key: string,
+  item: unknown,
+  options: SanitizeOptions = {},
+): Array<[string, unknown]> {
+  const fieldLength = options.fieldLengths?.[key];
+  if (fieldLength === undefined || typeof item !== "string") {
+    return [[key, sanitizeValue(item, options)]];
+  }
+  return [
+    [key, sanitizeText(item, { maxLength: fieldLength })],
+    [`${key}Length`, item.length],
+  ];
 }

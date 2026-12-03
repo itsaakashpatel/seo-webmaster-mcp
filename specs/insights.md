@@ -222,10 +222,14 @@ These tools are phase 5 of the delivery in [`bing-tools.md`](bing-tools.md). The
 `get_performance_overview`, `find_declining_pages`, `find_search_opportunities`, `bing_get_crawl_overview`,
 `bing_get_link_evidence`.
 
+## Verified with real responses (December 2026)
+- Bing query and page statistics are weekly, dated on Fridays. Rank, traffic and crawl statistics
+  are daily.
+- Bing keeps about 15 months of search data and 180 days of crawl data. This is enough for two
+  periods of 84 days.
+
 ## Not verified
 Recorded responses must confirm these points before the related tool ships:
-- Which Bing sources return weekly rows and which return daily rows, and the first day of a week.
-- How much history Bing keeps. 84 days needs 168 days. If it is too short, the result is
-  `insufficient`.
+- The history of `GetPageQueryStats`. It can be shorter than the other sources.
 - Whether Bing position values need a conversion.
 - The delay and the row limits of Google data.

@@ -7,6 +7,8 @@ export interface RecordNames {
   readonly enums?: Readonly<Record<string, readonly string[]>>;
   /** The object key is the Bing bit. */
   readonly flags?: Readonly<Record<string, Readonly<Record<number, string>>>>;
+  /** Fields in which a negative number means that Bing has no value. */
+  readonly absentWhenNegative?: readonly string[];
 }
 
 const WCF_PREFIX_RE = /^\/Date\(/;
@@ -23,6 +25,9 @@ function toFlagNames(value: number, names: Readonly<Record<number, string>>): st
 }
 
 function toNamedNumber(field: string, value: number, names: RecordNames): unknown {
+  if (value < 0 && names.absentWhenNegative?.includes(field)) {
+    return null;
+  }
   const enumNames = names.enums?.[field];
   if (enumNames) {
     return enumNames[value] ?? `unknown(${value})`;
