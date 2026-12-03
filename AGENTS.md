@@ -15,9 +15,12 @@ clients one set of tools for four search-engine back ends.
 | Bing Webmaster API (JSON) | `BING_WEBMASTER_API_KEY` | Sites, search analytics, crawl context, sitemaps |
 | IndexNow | `INDEXNOW_KEY` | Instant URL submission to Bing, Yandex, Seznam, Naver |
 
-The server exposes 8 tools: `engine_status`, `list_sites`, `search_analytics`, `inspect_url`,
+Version 1.0 exposes 8 tools: `engine_status`, `list_sites`, `search_analytics`, `inspect_url`,
 `list_sitemaps`, `get_sitemap`, `submit_urls_indexnow`, and `submit_urls_google`. The contract of
 each tool is in [`specs/`](specs/).
+
+The scope includes all Bing Webmaster operations and a set of insight tools. See
+[`specs/bing-tools.md`](specs/bing-tools.md) for this decision.
 
 Every back end is optional. A tool must work, or fail with a clear setup guide, whatever
 combination of credentials the user has.
@@ -58,7 +61,7 @@ src/
   providers/          One adapter per back end. Talks to the network. Returns domain types.
     index.ts          The static `providers` map: QueryEngineType -> SearchEngineProvider.
     google/ bing/ indexnow/
-  tools/              One MCP tool per file. Validates input, calls a provider, renders Markdown.
+  tools/              One MCP tool per file, or one table per area. Validates input, calls a provider, renders Markdown.
     shared.ts         Shared zod schemas, tool annotations, render helpers, and the error boundary.
     index.ts          `registerAllTools(server)`.
 ```
@@ -81,10 +84,20 @@ Use these patterns. Do not add others without a documented reason.
 | Static map (not a registry) | `providers/index.ts` | `providers[engine]` is typed and never `undefined`. |
 | Lookup table over `if`/`switch` chains | Status messages, filter prefixes, error tips | Adding a case is one line of data, not a new branch. |
 | Pure mapper | `toSitemapInfo()`, `toAnalyticsRow()` | API → domain mapping is easy to test with fixtures. |
+| Operation table | Bing operation tools | One row of data for each operation, in place of one file and one domain type for each tool. |
+| Generic record mapper | `providers/bing/records.ts` | One mapping rule for all Bing operation results. |
 | Pure renderer | `renderX()` in each tool file | Domain → Markdown is easy to test without a server. |
 | Error boundary | `withErrorBoundary()` in `tools/shared.ts` | One `try`/`catch` for all tools. |
 | Lazy singleton | Google API clients | Credentials load on first use, not at import time. |
 | Parse at the boundary | zod schemas, `core/guards.ts` | Inside the boundary, types are trusted. |
+
+## 5a. Tool naming
+
+- A tool name is `snake_case`: `verb_noun`, or `bing_verb_noun` for a Bing-only tool.
+- Verbs: `get`, `find`, `add`, `remove`, `update`, `set`, `submit`, `verify`, `fetch`.
+- The noun is plural if the tool returns or sends many items.
+- Inputs are `lowerCamelCase`. One meaning has one name in all tools.
+- The tool names of version 1.0 do not change.
 
 ## 6. TypeScript standards
 
