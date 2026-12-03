@@ -95,6 +95,7 @@ Read-only (`readOnlyHint: true`, `openWorldHint: true`).
 4. If all target engines fail, return an error result containing the error messages from all failed engines.
 5. If all target engines succeed but have no verified properties, return a message indicating no sites were found.
 6. Render verified properties in a Markdown table showing Engine, Site URL, and Permission / Role.
+7. If Bing sends no role for a property, show `Unknown`. Never assume a role.
 
 ### Errors
 - Returns `Failed to retrieve sites:` followed by the error of each engine, if all target engines fail.
