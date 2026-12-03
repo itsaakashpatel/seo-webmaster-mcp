@@ -15,7 +15,7 @@ clients one set of tools for four search-engine back ends.
 | Bing Webmaster API (JSON) | `BING_WEBMASTER_API_KEY` | Sites, search analytics, crawl context, sitemaps |
 | IndexNow | `INDEXNOW_KEY` | Instant URL submission to Bing, Yandex, Seznam, Naver |
 
-Version 1.0 exposes 8 tools: `engine_status`, `list_sites`, `search_analytics`, `inspect_url`,
+Version 1.1 adds the Bing operation tools and the insight tools. The server lists 13 tools, and 74 when Bing has a key. Version 1.0 exposed 8 tools: `engine_status`, `list_sites`, `search_analytics`, `inspect_url`,
 `list_sitemaps`, `get_sitemap`, `submit_urls_indexnow`, and `submit_urls_google`. The contract of
 each tool is in [`specs/`](specs/).
 
@@ -56,7 +56,11 @@ combination of credentials the user has.
 
 ```
 src/
-  index.ts            Entry point. Creates the server, registers tools, connects stdio.
+  index.ts            Entry point. Reads the command line and runs the CLI.
+  server.ts           Creates the MCP server, registers tools, connects stdio.
+  config/             The configuration file and the environment. Providers get keys only here.
+  approvals/          Approval groups (one table), the dialog text, session approvals and the gate.
+  cli/                Commands: serve, setup, status, install. Terminal I/O is apart from pure logic.
   core/               Pure, engine-agnostic building blocks. No imports from providers or tools.
   providers/          One adapter per back end. Talks to the network. Returns domain types.
     index.ts          The static `providers` map: QueryEngineType -> SearchEngineProvider.
@@ -191,7 +195,8 @@ Do not disable a rule for a whole file. To disable a rule for one line, add a re
 
 ## 9. Security
 
-1. Read secrets only from environment variables. Never hard-code them.
+1. Read secrets only through `src/config/` (environment variables first, then the configuration
+   file). Never hard-code them. Providers never read `process.env` or the file themselves.
 2. Never log or return a secret, a service-account key, or a URL that contains `apikey`.
    `fetchWithTimeout()` reports only the host of a failed request.
 3. Show only the base name of a credentials file path in error messages.

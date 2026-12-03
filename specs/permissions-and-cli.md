@@ -1,8 +1,8 @@
 # Approvals, CLI and setup
 
-Status: **Draft**. No code implements this document yet.
+Status: **Implemented** in version 1.1.0, except delivery phase 1 (a manual test in a real client).
 
-When implemented, this document changes the "list all tools" decision in
+This document changes the "list all tools" decision in
 [`bing-tools.md`](bing-tools.md): the server lists the Bing tools only when Bing has a key.
 
 ## Goals
@@ -296,6 +296,20 @@ Run without asking:
 - `install`: backup, other entries kept, no key in the entry, npx detection, a JSON file that is not
   valid.
 - Environment priority shown in setup and `status`.
+
+## Implementation notes
+
+- Phase 1 was not done. The user tests the dialog in Claude Code with a dummy Bing key: the call of
+  a `visibility` tool shows the dialog, and a decline sends nothing.
+- The warning for a client without dialogs shows once per session, on the first result of a
+  `submit`, `visibility` or `access` tool whose group is set to "ask first". A group set to "run
+  without asking" shows no warning.
+- A dialog for a call that has no `session` choice has a form with no field. The user accepts or
+  declines.
+- `install` tests whether Claude Code already has the server with `claude mcp get seo-webmaster`.
+  The entry name is `seo-webmaster`.
+- The setup stores no value for Application Default Credentials. It removes an older key file path.
+- A new IndexNow key is saved only after the setup writes its key file. The setup never shows the key.
 
 ## Not verified
 

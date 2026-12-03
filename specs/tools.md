@@ -302,7 +302,7 @@ Submit (not read-only, not destructive, idempotent; `readOnlyHint: false`, `dest
 
 ### Behavior
 1. Normalize `host`: strip protocol (`http://` or `https://`), path, port, and trailing dots, and convert to lowercase.
-2. Read the IndexNow API key from the `key` parameter or the `INDEXNOW_KEY` environment variable. If neither exists, fail with the IndexNow setup guide.
+2. Read the IndexNow API key from the `key` parameter, the `INDEXNOW_KEY` environment variable, or the configuration file. If none exists, fail with the IndexNow setup guide.
 3. Parse `urls` from JSON or delimited text.
 4. Trim every URL, discard empty entries, and remove duplicates while maintaining first-seen order.
 5. Validate that all submitted URLs are valid HTTP or HTTPS URLs and belong to the normalized `host`.

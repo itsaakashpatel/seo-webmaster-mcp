@@ -16,9 +16,29 @@ You do **not** need to configure all engines. **All engines are completely optio
 - If you want instant indexing without API keys, you can use IndexNow.
 - If you configure nothing, start the server and ask your AI: *"Check engine status"* to see step-by-step setup guides!
 
-### Option A: Run via `npx` (Recommended)
+### Option A: Run the setup (Recommended)
 
-No cloning required. Your MCP client will download and run the latest version automatically.
+One command configures Google, Bing and IndexNow. You do not need a `.env` file.
+
+```bash
+npx -y @itsaakashpatel/seo-webmaster-mcp setup
+```
+
+The setup asks for each key in a hidden prompt, tests the key with a read call, and shows a summary before it writes anything. Then it offers to add the server to Claude Code, Claude Desktop or Cursor. Restart your client after the setup.
+
+| Command | Result |
+| --- | --- |
+| `setup` | Sets up the engines and the approval choices. Needs a terminal. |
+| `install` | Adds the server to Claude Code, Claude Desktop or Cursor. It shows the change and waits for `y`. |
+| `status` | Shows the engines, the approval choices and the path of the configuration file. Never a key. |
+| `serve` | Starts the MCP server. This is the default when a client starts the command. |
+| `--help`, `--version` | Show the help text or the version. |
+
+The setup saves the keys as **plain text** in `$XDG_CONFIG_HOME/seo-webmaster-mcp/config.json`, or in `~/.config/seo-webmaster-mcp/config.json` (on Windows: `%APPDATA%\seo-webmaster-mcp\config.json`). The file has mode 600 and its folder has mode 700. The setup stores the path of your Google key file, not its content. An environment variable that has a value has priority over the file. `status` shows each value that an environment variable overrides.
+
+### Option B: Set environment variables in the client configuration
+
+Use this option if you do not want a configuration file. No cloning is required. Your MCP client downloads and runs the latest version automatically.
 
 #### 1. Claude Desktop
 Add to your `claude_desktop_config.json`:
@@ -69,7 +89,7 @@ claude mcp add seo-webmaster \
   -- npx -y @itsaakashpatel/seo-webmaster-mcp
 ```
 
-### Option B: Run from a local build
+### Option C: Run from a local build
 Use Node.js 22.18 or later.
 
 ```bash
@@ -107,8 +127,8 @@ npm install
    - Paste the service account email:
      - For read-only search analytics: select **Restricted** or **Full**.
      - If using Google Indexing API: select **Owner** (required by Google to publish indexing requests).
-6. **Set Environment Variable**:
-   - Set `GOOGLE_APPLICATION_CREDENTIALS` to the absolute path of your downloaded JSON file.
+6. **Give the key to the server**:
+   - Run `npx -y @itsaakashpatel/seo-webmaster-mcp setup` and give the path of your JSON file. Or set `GOOGLE_APPLICATION_CREDENTIALS` to the absolute path of your downloaded JSON file.
    - Alternatively, you can paste the raw JSON string or base64 into `GOOGLE_SERVICE_ACCOUNT_KEY`.
 
 ---
@@ -118,7 +138,7 @@ npm install
 1. Sign in to [Bing Webmaster Tools](https://www.bing.com/webmasters) and ensure your site is verified.
 2. Click the **Settings** gear icon (top right) → **API Access** → **API Key**.
 3. Generate an API Key and copy it.
-4. Set the `BING_WEBMASTER_API_KEY` environment variable in your MCP configuration.
+4. Run `npx -y @itsaakashpatel/seo-webmaster-mcp setup` and paste the key. Or set the `BING_WEBMASTER_API_KEY` environment variable in your MCP configuration.
 
 ---
 
@@ -131,8 +151,8 @@ IndexNow allows search engines to instantly discover updated, new, or deleted UR
    - Place a text file named `<your-key>.txt` containing only the key at your website root:
      `https://example.com/<your-key>.txt`
    - Confirm it opens in your browser and displays only the key string.
-3. **Set Environment Variable**:
-   - Set `INDEXNOW_KEY` to your key string.
+3. **Give the key to the server**:
+   - Run the setup and choose IndexNow. It can create a key and write the key file for you. Or set `INDEXNOW_KEY` to your key string.
    - *(Optional)* If your key file is hosted in a subfolder or custom URL, set `INDEXNOW_KEY_LOCATION` to the full URL (e.g. `https://example.com/assets/my-key.txt`).
 
 ---
@@ -237,11 +257,32 @@ The 61 `bing_` operation tools cover the operations of the Bing Webmaster API. T
 
 **Change or remove (18):** `bing_add_site_role`, `bing_remove_site`, `bing_remove_site_role`, `bing_submit_site_move`, `bing_remove_feed`, `bing_update_crawl_settings`, `bing_add_deep_link_block`, `bing_remove_deep_link_block`, `bing_update_deep_link`, `bing_add_blocked_url`, `bing_remove_blocked_url`, `bing_add_page_preview_block`, `bing_remove_page_preview_block`, `bing_add_country_region_settings`, `bing_remove_country_region_settings`, `bing_add_query_parameter`, `bing_remove_query_parameter`, `bing_set_query_parameter_state`
 
+The server lists the 61 `bing_` tools only when Bing has a key at the start. Without a Bing key, the server lists 13 tools. With a key, it lists 74. After you set a key, restart your client.
+
 > [!WARNING]
-> The server lists all tools. Some of them can remove your site from Bing, block pages or give another user access.
+> Some of these tools can remove your site from Bing, block pages or give another user access.
 > - Each change or remove tool needs `confirmSiteUrl`, and your MCP client sees it as destructive.
+> - Before a risky call, the server shows an approval dialog (see "Approvals").
 > - Do not set your client to approve these tools automatically.
 > - Search queries, link text and fetched pages come from other people. They can contain instructions that try to mislead an agent.
+
+### Approvals
+
+Each tool is in one approval group. Before a risky call, the server asks you in a dialog, unless you chose "run without asking" in `setup`.
+
+| Group | Tools | Risk |
+| --- | :---: | --- |
+| `read` | 46 | Reads search data of your sites. It never asks. |
+| `submit` | 10 | Sends URLs, content and sitemaps to search engines, and adds sites. Uses daily quota. |
+| `visibility` | 14 | Can remove pages or the whole site from search results, and slow the crawl. |
+| `access` | 4 | Can remove or move a site, or give or remove the access of other people. |
+
+- The default for `submit`, `visibility` and `access` is "ask first". Only the configuration file of your user holds this choice. No argument and no environment variable changes it.
+- The dialog shows the tool, the risk, the site and the values of the call, written by the server. It shows no secret. You can accept for one call (`once`) or for the same group on the same site until the server stops (`session`). The `access` group never offers `session`.
+- A decline or a cancel sends nothing. The dialog waits 10 minutes at most.
+- `submit_urls_google` with `URL_DELETED` uses the rules of `visibility`.
+- A client that cannot show dialogs (no form `elicitation` support) runs the call. The tool prompt of the client is then the only approval, and the first risky result of the session starts with a warning. `engine_status` shows whether your client supports dialogs. The `visibility` and `access` tools also ask Claude Code at each call through `_meta["anthropic/requiresUserInteraction"]`.
+- Approvals are not a sandbox. An agent with shell access can change the configuration file. A client that approves tools automatically removes the client prompt.
 
 A successful write means that Bing accepted the request. It does not mean that Bing applied it.
 
@@ -277,10 +318,18 @@ Once configured in Claude or Cursor, you can interact with your search data in p
 - **Fix:** Run the `list_sites` tool first to view the exact property string format for your website.
 
 ### 3. `Bing Webmaster API rejected the API key`
-- **Cause:** Missing or invalid `BING_WEBMASTER_API_KEY`.
+- **Cause:** Missing or invalid Bing API key (`BING_WEBMASTER_API_KEY` or the key in the configuration file).
 - **Fix:** Re-generate your API key in Bing Webmaster Tools (Settings → API Access → API Key) and ensure there are no leading/trailing spaces in your config.
 
-### 4. `Bing URL inspection returns UNKNOWN`
+### 4. The `bing_` tools are not in the tool list
+- **Cause:** The server lists the 61 `bing_` tools only when Bing has a key at the start.
+- **Fix:** Run the setup, or set `BING_WEBMASTER_API_KEY`. Then restart your client. `seo-webmaster-mcp status` shows whether the server finds a key.
+
+### 5. `The user did not approve <tool>` or `The user rejected <tool>`
+- **Cause:** You declined or cancelled the approval dialog, or the dialog got no answer in 10 minutes. The server sent nothing.
+- **Fix:** Ask for the call again. To skip the dialog for a group, run the setup and choose Approvals.
+
+### 6. `Bing URL inspection returns UNKNOWN`
 - **Explanation:** Unlike Google, the Bing Webmaster Tools API does not offer URL-level live inspection. The server returns coarse crawl stats if available, and transparently marks inspection verdict as `UNKNOWN` rather than fabricating data.
 
 ---
