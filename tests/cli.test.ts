@@ -29,6 +29,10 @@ function makeContext(overrides: Partial<CliContext> = {}) {
         calls.push("setup");
         return EXIT_OK;
       },
+      install: async () => {
+        calls.push("install");
+        return EXIT_OK;
+      },
     },
     ...overrides,
   };
@@ -82,7 +86,22 @@ test("a command runs its handler", async () => {
   const { context, calls } = makeContext();
   await runCli(["status"], context);
   await runCli(["serve"], context);
-  assert.deepEqual(calls, ["status", "serve"]);
+  await runCli(["setup"], context);
+  await runCli(["install"], context);
+  assert.deepEqual(calls, ["status", "serve", "setup", "install"]);
+});
+
+test("no command on a terminal shows the help text, then offers the install", async () => {
+  const offered: string[] = [];
+  const { context, out } = makeContext({
+    offerInstall: async () => {
+      offered.push("offer");
+      return EXIT_OK;
+    },
+  });
+  assert.equal(await runCli([], context), EXIT_OK);
+  assert.match(out.join("\n"), /Commands:/);
+  assert.deepEqual(offered, ["offer"]);
 });
 
 test("the help text points to setup only when no engine has a key", () => {

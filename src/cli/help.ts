@@ -4,6 +4,7 @@ const COMMAND_LINES = [
   ["serve", "Start the MCP server. This is the default when stdin is not a terminal."],
   ["setup", "Set up Google, Bing, IndexNow and the approval choices."],
   ["status", "Show the engines, the approval choices and the configuration file path."],
+  ["install", "Add this server to Claude Code, Claude Desktop or Cursor."],
 ] as const;
 
 const OPTION_LINES = [

@@ -251,18 +251,21 @@ test("a client without dialogs runs the call, and the first risky result has the
 });
 
 test("engine_status shows whether the client supports dialogs", async () => {
-  await withServer({}, async ({ client }) => {
-    assert.match(
-      textOf(await client.callTool({ name: "engine_status", arguments: {} })),
-      /not supported by this client/,
-    );
-  });
-  await withServer({ dialog: accept() }, async ({ client }) => {
-    assert.match(
-      textOf(await client.callTool({ name: "engine_status", arguments: {} })),
-      /supported by this client/,
-    );
-  });
+  // A set variable stops the slow probe for Application Default Credentials.
+  process.env.GOOGLE_SERVICE_ACCOUNT_KEY = JSON.stringify({ type: "service_account" });
+  try {
+    await withServer({}, async ({ client }) => {
+      const text = textOf(await client.callTool({ name: "engine_status", arguments: {} }));
+      assert.match(text, /not supported by this client/);
+      assert.match(text, /submit:\*\* ask first/);
+    });
+    await withServer({ dialog: accept() }, async ({ client }) => {
+      const text = textOf(await client.callTool({ name: "engine_status", arguments: {} }));
+      assert.match(text, /Approval dialogs:\*\* supported by this client/);
+    });
+  } finally {
+    delete process.env.GOOGLE_SERVICE_ACCOUNT_KEY;
+  }
 });
 
 function fake(elicitation: unknown): McpServer {
