@@ -1,5 +1,6 @@
 # seo-webmaster-mcp
 
+[![npm](https://img.shields.io/npm/v/@itsaakashpatel/seo-webmaster-mcp?logo=npm&label=npm&color=CB3837)](https://www.npmjs.com/package/@itsaakashpatel/seo-webmaster-mcp)
 [![MCP](https://img.shields.io/badge/Model%20Context%20Protocol-Compatible-blue.svg)](https://modelcontextprotocol.io/)
 [![TypeScript](https://img.shields.io/badge/TypeScript-5.7-blue.svg)](https://www.typescriptlang.org/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
@@ -366,13 +367,18 @@ When opening a pull request, please use the template located at [`.github/pull_r
 
 ## 📦 Release
 
-Add an npm automation token as the `NPM_TOKEN` repository secret. Do this one time only.
+The package is on npm: [`@itsaakashpatel/seo-webmaster-mcp`](https://www.npmjs.com/package/@itsaakashpatel/seo-webmaster-mcp).
 
 1. Set the new version in `package.json`, `server.json` (two places) and `src/core/constants.ts`. `npm test` fails if they differ.
-2. Merge the change into `main`.
-3. Push a tag that matches the version, for example `git tag v1.1.0 && git push origin v1.1.0`.
+2. Add the changes to `CHANGELOG.md`.
+3. Merge the change into `main`.
+4. Publish to npm from `main`: `npm ci && npm test && npm publish --access public`. npm asks for your 2FA code.
+5. Create the GitHub release. This also creates the tag:
+   ```bash
+   gh release create v1.1.0 --target main --title "v1.1.0" --notes-file <release-notes.md>
+   ```
 
-The `publish` workflow then publishes to npm and to the MCP Registry.
+The tag starts the `publish` workflow. It checks that the tag matches the version and that the version is on npm, runs the tests, and lists the version in the MCP Registry. It does not publish to npm.
 
 ---
 
