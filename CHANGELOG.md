@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.1.1
+
+### Changed
+- The README has a new title and intro, an npm badge, and a table that describes each Bing tool.
+- The npm description and keywords help users find the package.
+- The README no longer has the release and local build sections.
+- The `publish` workflow no longer publishes to npm. The maintainer publishes by hand.
+
 ## 1.1.0
 
 ### Added
