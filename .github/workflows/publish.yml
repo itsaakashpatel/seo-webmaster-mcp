@@ -7,7 +7,7 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       contents: read
-      id-token: write # npm provenance and MCP Registry OIDC login
+      id-token: write # MCP Registry OIDC login
     env:
       MCP_PUBLISHER_VERSION: v1.8.1
     steps:
@@ -16,16 +16,15 @@ jobs:
         with:
           node-version-file: .nvmrc
           cache: npm
-          registry-url: https://registry.npmjs.org
       - name: Check that the tag matches the package version
         run: test "$GITHUB_REF_NAME" = "v$(node -p "require('./package.json').version")"
       - run: npm ci
       - run: npm run lint
       - run: npm run format:check
       - run: npm test
-      - run: npm publish --provenance
-        env:
-          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+      # The maintainer publishes to npm by hand. The MCP Registry needs the version on npm first.
+      - name: Check that the version is on npm
+        run: npm view "$(node -p "require('./package.json').name")@${GITHUB_REF_NAME#v}" version
       - uses: sigstore/cosign-installer@6f9f17788090df1f26f669e9d70d6ae9567deba6 # v4.1.2
       - name: Download and verify mcp-publisher
         run: |
