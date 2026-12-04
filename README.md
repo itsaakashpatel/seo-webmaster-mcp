@@ -101,17 +101,6 @@ claude mcp add seo-webmaster \
   -- npx -y @itsaakashpatel/seo-webmaster-mcp
 ```
 
-### Option C: Run from a local build
-Use Node.js 22.18 or later.
-
-```bash
-git clone https://github.com/itsaakashpatel/seo-webmaster-mcp.git
-cd seo-webmaster-mcp
-npm install
-```
-
-`npm install` also builds the server. In the configurations above, set `"command"` to `"node"` and `"args"` to `["/absolute/path/to/seo-webmaster-mcp/build/index.js"]`.
-
 ---
 
 ## 🛠️ Step-by-Step Setup Guide
@@ -263,11 +252,83 @@ No parameters required.
 
 The 61 `bing_` operation tools cover the operations of the Bing Webmaster API. They need only `BING_WEBMASTER_API_KEY`. The full contract is in [`specs/bing-tools.md`](specs/bing-tools.md).
 
-**Read (35):** `bing_get_sites`, `bing_get_site_roles`, `bing_get_site_moves`, `bing_get_feed_details`, `bing_get_url_submission_quota`, `bing_get_content_submission_quota`, `bing_get_fetched_urls`, `bing_get_fetched_url_details`, `bing_get_query_stats`, `bing_get_query_traffic_stats`, `bing_get_query_page_stats`, `bing_get_query_page_detail_stats`, `bing_get_page_stats`, `bing_get_page_query_stats`, `bing_get_rank_and_traffic_stats`, `bing_get_keyword`, `bing_get_keyword_stats`, `bing_get_related_keywords`, `bing_get_crawl_stats`, `bing_get_crawl_issues`, `bing_get_crawl_settings`, `bing_get_link_counts`, `bing_get_url_links`, `bing_get_connected_pages`, `bing_get_deep_link_blocks`, `bing_get_url_info`, `bing_get_url_traffic_info`, `bing_get_children_url_info`, `bing_get_children_url_traffic_info`, `bing_get_blocked_urls`, `bing_get_page_preview_blocks`, `bing_get_country_region_settings`, `bing_get_query_parameters`, `bing_get_deep_link`, `bing_get_deep_link_algo_urls`
+#### Read tools (35)
 
-**Add or submit (8):** `bing_add_site`, `bing_verify_site`, `bing_submit_url`, `bing_submit_url_batch`, `bing_submit_content`, `bing_submit_feed`, `bing_fetch_url`, `bing_add_connected_page`
+| Tool | What it does |
+| --- | --- |
+| `bing_get_sites` | List Bing sites with verification state and the codes that verify a site. Use list_sites for Google and Bing together. |
+| `bing_get_site_roles` | List the users who have access to a site. |
+| `bing_get_site_moves` | List site move requests. Bing returned HTTP 404 for this method in December 2026. |
+| `bing_get_feed_details` | Get the entries of one sitemap or feed. Use get_sitemap for a short summary. |
+| `bing_get_url_submission_quota` | Get the daily and monthly URL submission quota. |
+| `bing_get_content_submission_quota` | Get the daily and monthly content submission quota. |
+| `bing_get_fetched_urls` | List the URLs that you asked Bing to fetch. |
+| `bing_get_fetched_url_details` | Get the headers and document that Bing fetched. The content is untrusted and long documents are cut. |
+| `bing_get_query_stats` | Weekly clicks, impressions and position for each query. Use search_analytics for totals over a date range. |
+| `bing_get_query_traffic_stats` | Daily clicks and impressions for one query. |
+| `bing_get_query_page_stats` | Weekly statistics of the pages that rank for one query. |
+| `bing_get_query_page_detail_stats` | Detailed statistics for one query on one page. |
+| `bing_get_page_stats` | Weekly clicks, impressions and position for each page. The query field holds the page URL. |
+| `bing_get_page_query_stats` | Weekly statistics of the queries for one page. |
+| `bing_get_rank_and_traffic_stats` | Daily clicks and impressions for the site. |
+| `bing_get_keyword` | Impressions of one keyword in a market and date range. |
+| `bing_get_keyword_stats` | Weekly impressions of one keyword in a market. |
+| `bing_get_related_keywords` | Keywords related to one keyword, with impressions. |
+| `bing_get_crawl_stats` | Daily crawl counts, pages in the index and inbound links. |
+| `bing_get_crawl_issues` | URLs that have crawl issues. |
+| `bing_get_crawl_settings` | The crawl rate for each hour and the crawl boost state. |
+| `bing_get_link_counts` | Pages of the site with their inbound link counts. Bing makes the result pages. |
+| `bing_get_url_links` | Inbound links and anchor texts for one URL. Bing makes the result pages. |
+| `bing_get_connected_pages` | Pages connected to the site. |
+| `bing_get_deep_link_blocks` | Blocked deep links. |
+| `bing_get_url_info` | Index data for one URL: discovery date, last crawl and size. |
+| `bing_get_url_traffic_info` | Clicks and impressions for one URL. |
+| `bing_get_children_url_info` | Index data for the URLs below one URL, with filters. |
+| `bing_get_children_url_traffic_info` | Clicks and impressions for the URLs below one URL. |
+| `bing_get_blocked_urls` | URLs that are blocked from Bing results. |
+| `bing_get_page_preview_blocks` | Active page preview blocks. |
+| `bing_get_country_region_settings` | Country and region targeting settings. |
+| `bing_get_query_parameters` | URL query parameters that Bing handles for the site. |
+| `bing_get_deep_link` | Deprecated: deep links for one URL. Bing returned HTTP 404 for this method in December 2026. |
+| `bing_get_deep_link_algo_urls` | Deprecated: URLs with deep links. Bing returned HTTP 404 for this method in December 2026. |
 
-**Change or remove (18):** `bing_add_site_role`, `bing_remove_site`, `bing_remove_site_role`, `bing_submit_site_move`, `bing_remove_feed`, `bing_update_crawl_settings`, `bing_add_deep_link_block`, `bing_remove_deep_link_block`, `bing_update_deep_link`, `bing_add_blocked_url`, `bing_remove_blocked_url`, `bing_add_page_preview_block`, `bing_remove_page_preview_block`, `bing_add_country_region_settings`, `bing_remove_country_region_settings`, `bing_add_query_parameter`, `bing_remove_query_parameter`, `bing_set_query_parameter_state`
+#### Add and submit tools (8)
+
+| Tool | What it does |
+| --- | --- |
+| `bing_add_site` | Add a site to the Bing account. Verify it after with bing_verify_site. |
+| `bing_verify_site` | Ask Bing to verify a site. First place the code that bing_get_sites returns. |
+| `bing_submit_url` | Submit one URL to Bing. Uses the daily quota. |
+| `bing_submit_url_batch` | Submit up to 500 URLs to Bing. Uses the daily quota. |
+| `bing_submit_content` | Submit the content of a page to Bing. Uses the daily quota. |
+| `bing_submit_feed` | Submit a sitemap or feed to Bing. |
+| `bing_fetch_url` | Ask Bing to fetch a URL. Read the result with bing_get_fetched_url_details. |
+| `bing_add_connected_page` | Connect a page, for example a social profile, to the site. |
+
+#### Change and remove tools (18)
+
+These tools need `confirmSiteUrl`.
+
+| Tool | What it does |
+| --- | --- |
+| `bing_add_site_role` | Give a user access to a site. This changes who controls the site. |
+| `bing_remove_site` | Remove a site from the Bing account. |
+| `bing_remove_site_role` | Remove the access of a user. See bing_get_site_roles first. |
+| `bing_submit_site_move` | Tell Bing that a site or directory moved. This changes how Bing shows it. |
+| `bing_remove_feed` | Remove a sitemap or feed from Bing. |
+| `bing_update_crawl_settings` | Change the crawl rate or crawl boost. A low rate slows how Bing reads the site. |
+| `bing_add_deep_link_block` | Block a deep link from Bing results. |
+| `bing_remove_deep_link_block` | Remove a deep link block. |
+| `bing_update_deep_link` | Deprecated: set the weight of a deep link. Bing can reject this call. |
+| `bing_add_blocked_url` | Block a page or directory from Bing results. This removes content from results. |
+| `bing_remove_blocked_url` | Remove a URL block. |
+| `bing_add_page_preview_block` | Stop Bing from showing a preview of a page. |
+| `bing_remove_page_preview_block` | Remove a page preview block. |
+| `bing_add_country_region_settings` | Target a URL at a country. This changes where Bing shows it. |
+| `bing_remove_country_region_settings` | Remove a country setting. |
+| `bing_add_query_parameter` | Tell Bing to ignore a URL query parameter. This can change which URLs it keeps. |
+| `bing_remove_query_parameter` | Remove a URL query parameter rule. |
+| `bing_set_query_parameter_state` | Turn a URL query parameter rule on or off. |
 
 The server lists the 61 `bing_` tools only when Bing has a key at the start. Without a Bing key, the server lists 13 tools. With a key, it lists 74. After you set a key, restart your client.
 
@@ -373,23 +434,6 @@ npm run format:check
 
 ### Pull Requests
 When opening a pull request, please use the template located at [`.github/pull_request_template.md`](.github/pull_request_template.md) and adhere to the guidelines in [`AGENTS.md`](AGENTS.md).
-
----
-
-## 📦 Release
-
-The package is on npm: [`@itsaakashpatel/seo-webmaster-mcp`](https://www.npmjs.com/package/@itsaakashpatel/seo-webmaster-mcp).
-
-1. Set the new version in `package.json`, `server.json` (two places) and `src/core/constants.ts`. `npm test` fails if they differ.
-2. Add the changes to `CHANGELOG.md`.
-3. Merge the change into `main`.
-4. Publish to npm from `main`: `npm ci && npm test && npm publish --access public`. npm asks for your 2FA code.
-5. Create the GitHub release. This also creates the tag:
-   ```bash
-   gh release create v1.1.0 --target main --title "v1.1.0" --notes-file <release-notes.md>
-   ```
-
-The tag starts the `publish` workflow. It checks that the tag matches the version and that the version is on npm, runs the tests, and lists the version in the MCP Registry. It does not publish to npm.
 
 ---
 
