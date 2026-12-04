@@ -313,7 +313,8 @@ Run without asking:
 
 ## Not verified
 
-- Which clients support form dialogs, and the timeout of each client while it waits.
+- Which clients other than Claude Code support form dialogs, and the timeout of each client while
+  it waits. The user saw the dialog in Claude Code on 2026-12-03.
 - `_meta["anthropic/requiresUserInteraction"]`. The source is a third-party article.
 - The Google scopes and the ADC sign-in against a real account.
 - The configuration file locations of Claude Desktop and Cursor on each system.
