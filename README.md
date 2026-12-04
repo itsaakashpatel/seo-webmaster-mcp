@@ -1,15 +1,26 @@
-# seo-webmaster-mcp
+# SEO Webmaster MCP: Google Search Console, Bing Webmaster Tools and IndexNow MCP Server
 
 [![npm](https://img.shields.io/npm/v/@itsaakashpatel/seo-webmaster-mcp?logo=npm&label=npm&color=CB3837)](https://www.npmjs.com/package/@itsaakashpatel/seo-webmaster-mcp)
 [![MCP](https://img.shields.io/badge/Model%20Context%20Protocol-Compatible-blue.svg)](https://modelcontextprotocol.io/)
 [![TypeScript](https://img.shields.io/badge/TypeScript-5.7-blue.svg)](https://www.typescriptlang.org/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 
-A unified **Model Context Protocol (MCP)** server providing AI assistants (**Claude Desktop**, **Claude Code**, **Cursor**, **Windsurf**, **Cline**, **Zed**, etc.) with comprehensive organic search analytics, URL inspection, sitemap health monitoring, and instant search engine indexing across **Google Search Console**, **Google Indexing API**, **Bing Webmaster Tools**, and **IndexNow**.
+`seo-webmaster-mcp` is an open-source **SEO MCP server**. It connects **Claude Desktop**, **Claude Code**, **Cursor**, **Windsurf**, **Cline**, **Zed** and other AI agents to your search data. One server covers **Google Search Console (GSC)**, the **Google Indexing API**, the **Bing Webmaster Tools API** and **IndexNow**.
+
+Ask your AI assistant about clicks, queries and rankings, inspect URLs, check sitemaps, find declining pages, and submit URLs for indexing. You do not need to open a dashboard.
+
+### What you can do with this MCP server
+
+- **Google Search Console MCP:** search analytics by query, page, country and device, URL inspection and sitemaps.
+- **Bing Webmaster Tools MCP:** 61 tools for the Bing Webmaster API: traffic, crawl stats, crawl issues, backlinks, URL submission, sitemaps and site settings.
+- **SEO insights for both engines:** performance overview, search opportunities (low CTR and positions 11 to 20) and declining pages.
+- **Instant indexing:** IndexNow for Bing, Yandex, Seznam and Naver, plus the Google Indexing API.
+- **Safe by default:** risky changes ask for your approval before they run.
+- **Setup in one command:** `npx -y @itsaakashpatel/seo-webmaster-mcp setup` asks for your keys and adds the server to your AI client.
 
 ---
 
-## 🚀 Quickstart (Running in 2 Minutes)
+## 🚀 Quickstart: Install the SEO MCP Server in 2 Minutes
 
 You do **not** need to configure all engines. **All engines are completely optional!**
 - If you only have Google Search Console, only configure Google.
@@ -105,7 +116,7 @@ npm install
 
 ## 🛠️ Step-by-Step Setup Guide
 
-### 1. Google Search Console & Google Indexing API
+### 1. Google Search Console MCP Setup (GSC and Google Indexing API)
 
 > [!TIP]
 > Both Search Console and Indexing API use the **exact same** service account credentials.
@@ -134,7 +145,7 @@ npm install
 
 ---
 
-### 2. Bing Webmaster Tools
+### 2. Bing Webmaster Tools MCP Setup (Bing Webmaster API Key)
 
 1. Sign in to [Bing Webmaster Tools](https://www.bing.com/webmasters) and ensure your site is verified.
 2. Click the **Settings** gear icon (top right) → **API Access** → **API Key**.
@@ -143,7 +154,7 @@ npm install
 
 ---
 
-### 3. IndexNow (Instant Indexing to Bing, Yandex, Seznam, Naver)
+### 3. IndexNow MCP Setup (Instant Indexing for Bing, Yandex, Seznam and Naver)
 
 IndexNow allows search engines to instantly discover updated, new, or deleted URLs without waiting for crawlers.
 
@@ -158,7 +169,7 @@ IndexNow allows search engines to instantly discover updated, new, or deleted UR
 
 ---
 
-## 🧰 Available MCP Tools
+## 🧰 Available SEO MCP Tools
 
 | Tool | Engine | Description |
 |---|:---:|---|
@@ -238,7 +249,7 @@ No parameters required.
 
 </details>
 
-### Insight tools
+### SEO Insight Tools for Google Search Console and Bing
 
 | Tool | Engine | Description |
 |---|:---:|---|
@@ -248,7 +259,7 @@ No parameters required.
 | `bing_get_crawl_overview` | Bing | Compare crawl results between two periods and group the crawl issues. |
 | `bing_get_link_evidence` | Bing | Group inbound links by domain and anchor text. |
 
-### Bing tools
+### Bing Webmaster Tools API Tools
 
 The 61 `bing_` operation tools cover the operations of the Bing Webmaster API. They need only `BING_WEBMASTER_API_KEY`. The full contract is in [`specs/bing-tools.md`](specs/bing-tools.md).
 
@@ -291,7 +302,7 @@ Bing returned HTTP 404 for `bing_get_site_moves`, `bing_get_deep_link` and `bing
 
 ---
 
-## 💬 Example AI Assistant Prompts
+## 💬 Example Prompts for Claude, Cursor and Other AI Agents
 
 Once configured in Claude or Cursor, you can interact with your search data in plain English:
 
