@@ -1,7 +1,7 @@
 {
   "name": "@itsaakashpatel/seo-webmaster-mcp",
   "version": "1.1.0",
-  "description": "Unified SEO & Webmaster MCP server for Google Search Console, Bing Webmaster Tools, and IndexNow",
+  "description": "SEO MCP server for Google Search Console, Bing Webmaster Tools and IndexNow: search analytics, URL inspection, sitemaps and indexing for Claude, Cursor and AI agents",
   "mcpName": "io.github.itsaakashpatel/seo-webmaster",
   "main": "build/index.js",
   "bin": {
@@ -42,7 +42,19 @@
     "sitemaps",
     "claude",
     "cursor",
-    "ai"
+    "ai",
+    "mcp-server",
+    "seo-mcp",
+    "google-search-console-mcp",
+    "gsc-mcp",
+    "search-console",
+    "bing-webmaster-tools",
+    "bing-webmaster-api",
+    "google-indexing-api",
+    "seo-tools",
+    "technical-seo",
+    "claude-code",
+    "ai-agents"
   ],
   "author": "Aakash Patel",
   "license": "MIT",
