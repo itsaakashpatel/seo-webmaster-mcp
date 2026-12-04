@@ -33,7 +33,8 @@ test("withErrorBoundary turns a thrown error into an isError result with a prefi
   const handler = withErrorBoundary("Error doing work", async (_args: { id: string }) => {
     throw new Error("boom");
   });
-  assert.deepEqual(await handler({ id: "x" }), errText("Error doing work: boom"));
+  const extra = { signal: new AbortController().signal } as Parameters<typeof handler>[1];
+  assert.deepEqual(await handler({ id: "x" }, extra), errText("Error doing work: boom"));
 });
 
 test("renderEngineStatus lists setup guides only for missing engines", () => {

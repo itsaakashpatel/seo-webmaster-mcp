@@ -1,4 +1,7 @@
 import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
+import { clientSupportsDialogs, NO_DIALOG_NOTICE } from "../approvals/gate.js";
+import { getApprovalChoice } from "../config/index.js";
+import { CONFIGURABLE_GROUPS } from "../config/file.js";
 import { code, markdownTable } from "../core/markdown.js";
 import { okText } from "../core/responses.js";
 import { providers } from "../providers/index.js";
@@ -32,7 +35,7 @@ function collectStatuses(): EngineStatus[] {
       name: "IndexNow (Instant Indexing)",
       id: "indexnow",
       configured: isIndexNowConfigured(),
-      authMethod: "API Key (INDEXNOW_KEY)",
+      authMethod: "API Key (INDEXNOW_KEY or setup)",
       guide: INDEXNOW_SETUP_GUIDE,
     },
     {
@@ -45,7 +48,35 @@ function collectStatuses(): EngineStatus[] {
   ];
 }
 
-export function renderEngineStatus(statuses: readonly EngineStatus[]): string {
+export interface ApprovalStatus {
+  readonly dialogs: boolean;
+  readonly choices: ReadonlyArray<readonly [string, string]>;
+}
+
+function collectApprovalStatus(server: McpServer): ApprovalStatus {
+  return {
+    dialogs: clientSupportsDialogs(server),
+    choices: CONFIGURABLE_GROUPS.map((group) => [
+      group,
+      getApprovalChoice(group) === "run" ? "run without asking" : "ask first",
+    ]),
+  };
+}
+
+function renderApprovals({ dialogs, choices }: ApprovalStatus): string[] {
+  return [
+    "\n#### Approvals\n",
+    `- **Approval dialogs:** ${dialogs ? "supported by this client" : "not supported by this client"}`,
+    ...choices.map(([group, choice]) => `- **${group}:** ${choice}`),
+    "- **read:** always runs",
+    ...(dialogs ? [] : [`\n${NO_DIALOG_NOTICE}`]),
+  ];
+}
+
+export function renderEngineStatus(
+  statuses: readonly EngineStatus[],
+  approvals?: ApprovalStatus,
+): string {
   const table = markdownTable(
     ["Provider", "Engine", "Status", "Auth Method"],
     statuses.map((s) => [
@@ -63,7 +94,8 @@ export function renderEngineStatus(statuses: readonly EngineStatus[]): string {
           "#### Setup Guides for Inactive Providers:\n",
           ...missing.map((s) => `**${s.name}:**\n${s.guide}\n`),
         ];
-  return ["### Search Engine Provider Status\n", table, "", ...footer].join("\n");
+  const approvalLines = approvals ? renderApprovals(approvals) : [];
+  return ["### Search Engine Provider Status\n", table, "", ...footer, ...approvalLines].join("\n");
 }
 
 export function registerEngineStatusTool(server: McpServer): void {
@@ -78,7 +110,7 @@ export function registerEngineStatusTool(server: McpServer): void {
     },
     withErrorBoundary("Error checking engine status", async () => {
       await detectGoogleCredentials();
-      return okText(renderEngineStatus(collectStatuses()));
+      return okText(renderEngineStatus(collectStatuses(), collectApprovalStatus(server)));
     }),
   );
 }

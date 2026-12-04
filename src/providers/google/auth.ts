@@ -2,6 +2,7 @@ import { existsSync, readFileSync } from "node:fs";
 import { basename, join } from "node:path";
 import { google, type Auth, type indexing_v3, type searchconsole_v1 } from "googleapis";
 import { getErrorCode, getErrorMessage } from "../../core/errors.js";
+import { getSetting, readEnv } from "../../config/index.js";
 import { isRecord } from "../../core/guards.js";
 
 const SEARCH_CONSOLE_SCOPES = ["https://www.googleapis.com/auth/webmasters.readonly"];
@@ -16,7 +17,7 @@ export const GOOGLE_SETUP_GUIDE = [
   "To configure:",
   "1. In Google Cloud Console, create a Service Account and download a JSON key.",
   "2. Enable the Google Search Console API for your Google Cloud project.",
-  "3. Set `GOOGLE_APPLICATION_CREDENTIALS` to the JSON key file path (or `GOOGLE_SERVICE_ACCOUNT_KEY` to the raw JSON string).",
+  "3. Run `npx -y @itsaakashpatel/seo-webmaster-mcp setup`, or set `GOOGLE_APPLICATION_CREDENTIALS` to the JSON key file path (or `GOOGLE_SERVICE_ACCOUNT_KEY` to the raw JSON string).",
   "4. Add the service account email as a user with 'Restricted' or 'Full' permissions in Google Search Console.",
 ].join("\n");
 
@@ -66,22 +67,20 @@ const PERMISSION_MARKERS = ["User does not have sufficient permission", "PERMISS
 let adcDetected = false;
 
 function getAdcFilePath(): string | undefined {
-  const { CLOUDSDK_CONFIG, APPDATA, HOME } = process.env;
+  const [cloudsdkConfig, appData, home] = ["CLOUDSDK_CONFIG", "APPDATA", "HOME"].map(readEnv);
   const configDir =
-    // `||`, not `??`: MCP clients often pass an empty string for an unset variable.
-    CLOUDSDK_CONFIG ||
-    (APPDATA ? join(APPDATA, "gcloud") : undefined) ||
-    (HOME ? join(HOME, ".config", "gcloud") : undefined);
+    cloudsdkConfig ??
+    (appData ? join(appData, "gcloud") : undefined) ??
+    (home ? join(home, ".config", "gcloud") : undefined);
   return configDir ? join(configDir, "application_default_credentials.json") : undefined;
 }
 
 function getRawServiceAccountKey(): string | undefined {
-  const raw = process.env.GOOGLE_SERVICE_ACCOUNT_KEY || process.env.GOOGLE_SERVICE_ACCOUNT_JSON;
-  return raw?.trim() || undefined;
+  return getSetting("googleServiceAccountKey");
 }
 
 function getCredentialsPath(): string | undefined {
-  return process.env.GOOGLE_APPLICATION_CREDENTIALS?.trim() || undefined;
+  return getSetting("googleKeyFile");
 }
 
 export function isGoogleConfigured(): boolean {

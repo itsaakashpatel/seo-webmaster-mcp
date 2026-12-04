@@ -7,19 +7,19 @@
     "url": "https://github.com/itsaakashpatel/seo-webmaster-mcp",
     "source": "github"
   },
-  "version": "1.0.0",
+  "version": "1.1.0",
   "packages": [
     {
       "registryType": "npm",
       "identifier": "@itsaakashpatel/seo-webmaster-mcp",
-      "version": "1.0.0",
+      "version": "1.1.0",
       "transport": {
         "type": "stdio"
       },
       "environmentVariables": [
         {
           "name": "GOOGLE_APPLICATION_CREDENTIALS",
-          "description": "Path to Google Cloud service account JSON key file",
+          "description": "Path to Google Cloud service account JSON key file. Optional: the setup command can save it.",
           "isRequired": false,
           "format": "string",
           "isSecret": true
@@ -33,14 +33,14 @@
         },
         {
           "name": "BING_WEBMASTER_API_KEY",
-          "description": "API key for Bing Webmaster Tools",
+          "description": "API key for Bing Webmaster Tools. Optional: the setup command can save it. Without a key, the server lists 13 tools.",
           "isRequired": false,
           "format": "string",
           "isSecret": true
         },
         {
           "name": "INDEXNOW_KEY",
-          "description": "Key for IndexNow instant URL submission",
+          "description": "Key for IndexNow instant URL submission. Optional: the setup command can save it.",
           "isRequired": false,
           "format": "string",
           "isSecret": true

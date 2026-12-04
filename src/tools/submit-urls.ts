@@ -1,10 +1,12 @@
 import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { z } from "zod";
+import { prependNotice, requireApproval } from "../approvals/gate.js";
+import { siteOfUrls } from "../approvals/format.js";
 import { code } from "../core/markdown.js";
 import { okText } from "../core/responses.js";
 import type { IndexNowSubmissionResult } from "../core/types.js";
 import { parseUrlList } from "../core/urls.js";
-import { submitToIndexNow } from "../providers/indexnow/provider.js";
+import { prepareIndexNow, sendIndexNow } from "../providers/indexnow/provider.js";
 import { SUBMIT, withErrorBoundary } from "./shared.js";
 
 const MAX_LISTED_URLS = 10;
@@ -55,9 +57,26 @@ export function registerSubmitUrlsTool(server: McpServer): void {
       },
       annotations: SUBMIT,
     },
-    withErrorBoundary("IndexNow submission error", async ({ host, urls, key, keyLocation }) => {
-      const res = await submitToIndexNow({ host, urls: parseUrlList(urls), key, keyLocation });
-      return okText(renderIndexNowResult(res));
-    }),
+    withErrorBoundary(
+      "IndexNow submission error",
+      async ({ host, urls, key, keyLocation }, extra) => {
+        // The checks run first, so a bad call never shows a dialog.
+        const payload = prepareIndexNow({ host, urls: parseUrlList(urls), key, keyLocation });
+        const site = siteOfUrls(payload.urlList);
+        const outcome = await requireApproval(server, {
+          tool: "submit_urls_indexnow",
+          group: "submit",
+          siteLabel: site.label,
+          sessionKey: site.sessionKey,
+          fields: [
+            ["urls", payload.urlList],
+            ["keyLocation", payload.keyLocation],
+          ],
+          signal: extra.signal,
+        });
+        const res = await sendIndexNow(payload);
+        return prependNotice(okText(renderIndexNowResult(res)), outcome);
+      },
+    ),
   );
 }

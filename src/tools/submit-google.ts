@@ -1,10 +1,17 @@
 import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { z } from "zod";
+import { prependNotice, requireApproval } from "../approvals/gate.js";
+import { siteOfUrls } from "../approvals/format.js";
+import type { ApprovalGroup } from "../approvals/groups.js";
 import { code } from "../core/markdown.js";
 import { errText, okText } from "../core/responses.js";
 import { GOOGLE_INDEXING_TYPES, type GoogleIndexingSubmissionResult } from "../core/types.js";
 import { parseUrlList } from "../core/urls.js";
-import { submitToGoogleIndexing } from "../providers/google/indexing.js";
+import {
+  assertGoogleIndexingReady,
+  submitToGoogleIndexing,
+  validateGoogleIndexingUrls,
+} from "../providers/google/indexing.js";
 import { SUBMIT_WITH_QUOTA, withErrorBoundary } from "./shared.js";
 
 const MAX_LISTED_ITEMS = 20;
@@ -28,6 +35,11 @@ export function renderGoogleIndexingResult(res: GoogleIndexingSubmissionResult):
       ),
     ...(hidden > 0 ? [`- *...and ${hidden} more*`] : []),
   ].join("\n");
+}
+
+/** A call with `URL_DELETED` can remove pages, so it uses the rules of `visibility`. */
+function groupForType(type: string): ApprovalGroup {
+  return type === "URL_DELETED" ? "visibility" : "submit";
 }
 
 export function registerSubmitGoogleUrlsTool(server: McpServer): void {
@@ -54,10 +66,25 @@ export function registerSubmitGoogleUrlsTool(server: McpServer): void {
       },
       annotations: SUBMIT_WITH_QUOTA,
     },
-    withErrorBoundary("Google indexing error", async ({ urls, type }) => {
-      const res = await submitToGoogleIndexing({ urls: parseUrlList(urls), type });
+    withErrorBoundary("Google indexing error", async ({ urls, type }, extra) => {
+      // The checks run first, so a bad call never shows a dialog.
+      const unique = validateGoogleIndexingUrls(parseUrlList(urls));
+      await assertGoogleIndexingReady();
+      const site = siteOfUrls(unique);
+      const outcome = await requireApproval(server, {
+        tool: "submit_urls_google",
+        group: groupForType(type),
+        siteLabel: site.label,
+        sessionKey: site.sessionKey,
+        fields: [
+          ["type", type],
+          ["urls", unique],
+        ],
+        signal: extra.signal,
+      });
+      const res = await submitToGoogleIndexing({ urls: unique, type });
       const text = renderGoogleIndexingResult(res);
-      return res.successCount === 0 ? errText(text) : okText(text);
+      return prependNotice(res.successCount === 0 ? errText(text) : okText(text), outcome);
     }),
   );
 }

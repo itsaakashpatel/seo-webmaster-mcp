@@ -6,6 +6,9 @@ development (see `AGENTS.md`, section 3).
 | File | Covers |
 | --- | --- |
 | [`tools.md`](tools.md) | The inputs, behavior, errors, and limits of each MCP tool. |
+| [`insights.md`](insights.md) | The five insight tools. |
+| [`bing-tools.md`](bing-tools.md) | The Bing operation tools. |
+| [`permissions-and-cli.md`](permissions-and-cli.md) | Approvals, the CLI, the setup and the install. |
 
 ## Rules
 

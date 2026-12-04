@@ -1,18 +1,34 @@
 #!/usr/bin/env node
-import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
-import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";
-import { SERVER_NAME, SERVER_VERSION } from "./core/constants.js";
-import { registerAllTools } from "./tools/index.js";
+import { ConfigError } from "./config/file.js";
+import { isAnyEngineConfigured } from "./cli/engines.js";
+import { createCommands } from "./cli/commands.js";
+import { EXIT_FAILURE, runCli } from "./cli/run.js";
+import { getErrorMessage } from "./core/errors.js";
 
-async function main(): Promise<void> {
-  const server = new McpServer({ name: SERVER_NAME, version: SERVER_VERSION });
-  registerAllTools(server);
-  await server.connect(new StdioServerTransport());
-  // stdout carries the MCP protocol, so log to stderr.
-  console.error("SEO & Webmaster MCP server running on stdio");
+const out = (text: string): void => console.log(text);
+const err = (text: string): void => console.error(text);
+
+async function main(): Promise<number> {
+  const stdinIsTerminal = process.stdin.isTTY === true;
+  return runCli(process.argv.slice(2), {
+    stdinIsTerminal,
+    anyEngineConfigured: isAnyEngineConfigured,
+    out,
+    err,
+    ...createCommands({ out, err, stdinIsTerminal }),
+  });
 }
 
-main().catch((error: unknown) => {
-  console.error("Fatal error starting SEO & Webmaster MCP server:", error);
-  process.exit(1);
-});
+main()
+  .then((code) => {
+    if (code !== 0) {
+      process.exitCode = code;
+    }
+  })
+  .catch((error: unknown) => {
+    // A configuration error has a clear message. Other errors show the stack for a bug report.
+    const message =
+      error instanceof ConfigError ? error.message : `Fatal error: ${getErrorMessage(error)}`;
+    console.error(message);
+    process.exit(EXIT_FAILURE);
+  });

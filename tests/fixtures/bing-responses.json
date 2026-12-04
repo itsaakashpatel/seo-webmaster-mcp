@@ -1,0 +1,431 @@
+{
+  "GetActivePagePreviewBlocks": [
+    {
+      "Url": "https://example.com/page",
+      "BlockReason": 4,
+      "BlockDate": "/Date(1690000000000)/"
+    }
+  ],
+  "GetBlockedUrls": [
+    {
+      "Date": "/Date(1690000000000)/",
+      "EntityType": 0,
+      "RequestType": 0,
+      "Url": "https://example.com/page"
+    }
+  ],
+  "GetChildrenUrlInfo": [
+    {
+      "Url": "https://example.com/page",
+      "HttpStatus": 200,
+      "IsPage": true,
+      "LastCrawledDate": "/Date(1690000000000)/"
+    }
+  ],
+  "GetChildrenUrlTrafficInfo": [
+    {
+      "Url": "https://example.com/page",
+      "Clicks": 1,
+      "Impressions": 7,
+      "IsPage": true
+    }
+  ],
+  "GetConnectedPages": [
+    {
+      "Url": "https://example.com/page",
+      "VerificationStatus": "Verified"
+    }
+  ],
+  "GetContentSubmissionQuota": {
+    "__type": "ContentSubmissionQuota:#Microsoft.Bing.Webmaster.Api",
+    "DailyQuota": 7,
+    "MonthlyQuota": 7
+  },
+  "GetCountryRegionSettings": [
+    {
+      "Date": "/Date(1690000000000)/",
+      "TwoLetterIsoCountryCode": "us",
+      "Type": 2,
+      "Url": "https://example.com/page"
+    }
+  ],
+  "GetCrawlIssues": [
+    {
+      "__type": "UrlWithCrawlIssues:#Microsoft.Bing.Webmaster.Api",
+      "HttpCode": 301,
+      "InLinks": 7,
+      "Issues": 1,
+      "Url": "https://example.com/page"
+    },
+    {
+      "__type": "UrlWithCrawlIssues:#Microsoft.Bing.Webmaster.Api",
+      "HttpCode": 301,
+      "InLinks": 7,
+      "Issues": 1,
+      "Url": "https://example.com/page"
+    }
+  ],
+  "GetCrawlSettings": {
+    "__type": "CrawlSettings:#Microsoft.Bing.Webmaster.Api",
+    "CrawlBoostAvailable": false,
+    "CrawlBoostEnabled": false,
+    "CrawlRate": [5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5]
+  },
+  "GetCrawlStats": [
+    {
+      "__type": "CrawlStats:#Microsoft.Bing.Webmaster.Api",
+      "AllOtherCodes": 7,
+      "BlockedByRobotsTxt": 7,
+      "Code2xx": 7,
+      "Code301": 7,
+      "Code302": 7,
+      "Code4xx": 7,
+      "Code5xx": 7,
+      "ConnectionTimeout": 7,
+      "ContainsMalware": 7,
+      "CrawledPages": 7,
+      "CrawlErrors": 7,
+      "Date": "/Date(1690000000000)/",
+      "DnsFailures": 7,
+      "InIndex": 7,
+      "InLinks": 7
+    },
+    {
+      "__type": "CrawlStats:#Microsoft.Bing.Webmaster.Api",
+      "AllOtherCodes": 7,
+      "BlockedByRobotsTxt": 7,
+      "Code2xx": 7,
+      "Code301": 7,
+      "Code302": 7,
+      "Code4xx": 7,
+      "Code5xx": 7,
+      "ConnectionTimeout": 7,
+      "ContainsMalware": 7,
+      "CrawledPages": 7,
+      "CrawlErrors": 7,
+      "Date": "/Date(1690000000000)/",
+      "DnsFailures": 7,
+      "InIndex": 7,
+      "InLinks": 7
+    }
+  ],
+  "GetDeepLinkBlocks": [
+    {
+      "Market": "en-US",
+      "SearchUrl": "https://example.com/page",
+      "DeepLinkUrl": "https://example.com/page",
+      "BlockDate": "/Date(1690000000000)/"
+    }
+  ],
+  "GetFeedDetails": [
+    {
+      "__type": "Feed:#Microsoft.Bing.Webmaster.Api",
+      "Compressed": false,
+      "FileSize": 7,
+      "LastCrawled": "/Date(1690000000000)/",
+      "Status": "Success",
+      "Submitted": "/Date(1690000000000)/",
+      "Type": "Sitemap Index",
+      "Url": "https://example.com/page",
+      "UrlCount": 7
+    }
+  ],
+  "GetFeeds": [
+    {
+      "__type": "Feed:#Microsoft.Bing.Webmaster.Api",
+      "Compressed": false,
+      "FileSize": 7,
+      "LastCrawled": "/Date(1690000000000)/",
+      "Status": "Success",
+      "Submitted": "/Date(1690000000000)/",
+      "Type": "Sitemap Index",
+      "Url": "https://example.com/page",
+      "UrlCount": 7
+    },
+    {
+      "__type": "Feed:#Microsoft.Bing.Webmaster.Api",
+      "Compressed": false,
+      "FileSize": 7,
+      "LastCrawled": "/Date(1690000000000)/",
+      "Status": "Success",
+      "Submitted": "/Date(1690000000000)/",
+      "Type": "Sitemap Index",
+      "Url": "https://example.com/page",
+      "UrlCount": 7
+    }
+  ],
+  "GetFetchedUrls": [
+    {
+      "Date": "/Date(1690000000000)/",
+      "Expired": false,
+      "Fetched": true,
+      "Url": "https://example.com/page"
+    }
+  ],
+  "GetKeyword": {
+    "__type": "Keyword:#Microsoft.Bing.Webmaster.Api",
+    "BroadImpressions": 7,
+    "Impressions": 7,
+    "Query": "example query"
+  },
+  "GetKeywordStats": [
+    {
+      "__type": "KeywordStats:#Microsoft.Bing.Webmaster.Api",
+      "BroadImpressions": 7,
+      "Date": "/Date(1690000000000)/",
+      "Impressions": 7,
+      "Query": "example query"
+    },
+    {
+      "__type": "KeywordStats:#Microsoft.Bing.Webmaster.Api",
+      "BroadImpressions": 7,
+      "Date": "/Date(1690000000000)/",
+      "Impressions": 7,
+      "Query": "example query"
+    }
+  ],
+  "GetLinkCounts": {
+    "__type": "LinkCounts:#Microsoft.Bing.Webmaster.Api",
+    "Links": [],
+    "TotalPages": 7
+  },
+  "GetPageQueryStats": [
+    {
+      "__type": "QueryStats:#Microsoft.Bing.Webmaster.Api",
+      "AvgClickPosition": -1,
+      "AvgImpressionPosition": 1,
+      "Clicks": 7,
+      "Date": "/Date(1690000000000)/",
+      "Impressions": 7,
+      "Query": "example query"
+    },
+    {
+      "__type": "QueryStats:#Microsoft.Bing.Webmaster.Api",
+      "AvgClickPosition": -1,
+      "AvgImpressionPosition": 1,
+      "Clicks": 7,
+      "Date": "/Date(1690000000000)/",
+      "Impressions": 7,
+      "Query": "example query"
+    }
+  ],
+  "GetPageStats": [
+    {
+      "__type": "QueryStats:#Microsoft.Bing.Webmaster.Api",
+      "AvgClickPosition": -1,
+      "AvgImpressionPosition": 4,
+      "Clicks": 7,
+      "Date": "/Date(1690000000000)/",
+      "Impressions": 7,
+      "Query": "https://example.com/page"
+    },
+    {
+      "__type": "QueryStats:#Microsoft.Bing.Webmaster.Api",
+      "AvgClickPosition": -1,
+      "AvgImpressionPosition": 3,
+      "Clicks": 7,
+      "Date": "/Date(1690000000000)/",
+      "Impressions": 7,
+      "Query": "https://example.com/page"
+    }
+  ],
+  "GetQueryPageDetailStats": [
+    {
+      "Clicks": 1,
+      "Date": "/Date(1690000000000)/",
+      "Impressions": 7,
+      "Position": 3
+    }
+  ],
+  "GetQueryPageStats": [
+    {
+      "__type": "QueryStats:#Microsoft.Bing.Webmaster.Api",
+      "AvgClickPosition": -1,
+      "AvgImpressionPosition": 2,
+      "Clicks": 7,
+      "Date": "/Date(1690000000000)/",
+      "Impressions": 7,
+      "Query": "https://example.com/page"
+    },
+    {
+      "__type": "QueryStats:#Microsoft.Bing.Webmaster.Api",
+      "AvgClickPosition": -1,
+      "AvgImpressionPosition": 2,
+      "Clicks": 7,
+      "Date": "/Date(1690000000000)/",
+      "Impressions": 7,
+      "Query": "https://example.com/page"
+    }
+  ],
+  "GetQueryParameters": [
+    {
+      "Date": "/Date(1690000000000)/",
+      "IsEnabled": true,
+      "Parameter": "utm",
+      "Source": 0
+    }
+  ],
+  "GetQueryStats": [
+    {
+      "__type": "QueryStats:#Microsoft.Bing.Webmaster.Api",
+      "AvgClickPosition": -1,
+      "AvgImpressionPosition": 2,
+      "Clicks": 7,
+      "Date": "/Date(1690000000000)/",
+      "Impressions": 7,
+      "Query": "example query"
+    },
+    {
+      "__type": "QueryStats:#Microsoft.Bing.Webmaster.Api",
+      "AvgClickPosition": -1,
+      "AvgImpressionPosition": 4,
+      "Clicks": 7,
+      "Date": "/Date(1690000000000)/",
+      "Impressions": 7,
+      "Query": "example query"
+    }
+  ],
+  "GetQueryTrafficStats": [
+    {
+      "__type": "RankAndTrafficStats:#Microsoft.Bing.Webmaster.Api",
+      "Clicks": 7,
+      "Date": "/Date(1690000000000)/",
+      "Impressions": 7
+    },
+    {
+      "__type": "RankAndTrafficStats:#Microsoft.Bing.Webmaster.Api",
+      "Clicks": 7,
+      "Date": "/Date(1690000000000)/",
+      "Impressions": 7
+    }
+  ],
+  "GetRankAndTrafficStats": [
+    {
+      "__type": "RankAndTrafficStats:#Microsoft.Bing.Webmaster.Api",
+      "Clicks": 7,
+      "Date": "/Date(1690000000000)/",
+      "Impressions": 7
+    },
+    {
+      "__type": "RankAndTrafficStats:#Microsoft.Bing.Webmaster.Api",
+      "Clicks": 7,
+      "Date": "/Date(1690000000000)/",
+      "Impressions": 7
+    }
+  ],
+  "GetRelatedKeywords": [
+    {
+      "__type": "Keyword:#Microsoft.Bing.Webmaster.Api",
+      "BroadImpressions": 7,
+      "Impressions": 7,
+      "Query": "example query"
+    },
+    {
+      "__type": "Keyword:#Microsoft.Bing.Webmaster.Api",
+      "BroadImpressions": 7,
+      "Impressions": 7,
+      "Query": "example query"
+    }
+  ],
+  "GetSiteRoles": [
+    {
+      "__type": "SiteRoles:#Microsoft.Bing.Webmaster.Api",
+      "Date": "/Date(1690000000000)/",
+      "DelegatedCode": null,
+      "DelegatedCodeOwnerEmail": null,
+      "DelegatorEmail": null,
+      "Email": "user@example.com",
+      "Expired": false,
+      "Role": 0,
+      "Site": "https://example.com/page",
+      "VerificationSite": "https://example.com/page"
+    },
+    {
+      "__type": "SiteRoles:#Microsoft.Bing.Webmaster.Api",
+      "Date": "/Date(1690000000000)/",
+      "DelegatedCode": null,
+      "DelegatedCodeOwnerEmail": null,
+      "DelegatorEmail": "user@example.com",
+      "Email": "user@example.com",
+      "Expired": false,
+      "Role": 0,
+      "Site": "https://example.com/page",
+      "VerificationSite": "https://example.com/page"
+    }
+  ],
+  "GetUrlInfo": {
+    "__type": "UrlInfo:#Microsoft.Bing.Webmaster.Api",
+    "AnchorCount": 7,
+    "DiscoveryDate": "/Date(1690000000000)/",
+    "DocumentSize": 7,
+    "HttpStatus": 7,
+    "IsPage": true,
+    "LastCrawledDate": "/Date(1690000000000)/",
+    "TotalChildUrlCount": 7,
+    "Url": "https://example.com/page"
+  },
+  "GetUrlLinks": {
+    "__type": "LinkDetails:#Microsoft.Bing.Webmaster.Api",
+    "Details": [],
+    "TotalPages": 7
+  },
+  "GetUrlSubmissionQuota": {
+    "__type": "UrlSubmissionQuota:#Microsoft.Bing.Webmaster.Api",
+    "DailyQuota": 7,
+    "MonthlyQuota": 7
+  },
+  "GetUrlTrafficInfo": {
+    "__type": "UrlTrafficInfo:#Microsoft.Bing.Webmaster.Api",
+    "Clicks": 7,
+    "Impressions": 7,
+    "IsPage": true,
+    "Url": "https://example.com/page"
+  },
+  "GetUserSites": [
+    {
+      "__type": "Site:#Microsoft.Bing.Webmaster.Api",
+      "AuthenticationCode": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+      "DnsVerificationCode": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+      "IsVerified": true,
+      "Url": "https://example.com/page"
+    },
+    {
+      "__type": "Site:#Microsoft.Bing.Webmaster.Api",
+      "AuthenticationCode": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+      "DnsVerificationCode": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+      "IsVerified": true,
+      "Url": "https://example.com/page"
+    }
+  ],
+  "GetSiteMoves": [
+    {
+      "Date": "/Date(1690000000000)/",
+      "MoveScope": 0,
+      "MoveType": 0,
+      "SourceUrl": "https://example.com/page",
+      "TargetUrl": "https://example.com/page"
+    }
+  ],
+  "GetFetchedUrlDetails": {
+    "Date": "/Date(1690000000000)/",
+    "Document": "<html></html>",
+    "Headers": "HTTP/1.1 200",
+    "Status": "Success",
+    "Url": "https://example.com/page"
+  },
+  "GetDeepLink": [
+    {
+      "Position": 1,
+      "Title": "example",
+      "Url": "https://example.com/page",
+      "Weight": 2
+    }
+  ],
+  "GetDeepLinkAlgoUrls": [
+    {
+      "DeepLinkCount": 1,
+      "Impressions": 7,
+      "Url": "https://example.com/page"
+    }
+  ]
+}

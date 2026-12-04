@@ -1,6 +1,11 @@
-import type { ToolAnnotations } from "@modelcontextprotocol/sdk/types.js";
+import type { RequestHandlerExtra } from "@modelcontextprotocol/sdk/shared/protocol.js";
+import type {
+  ServerNotification,
+  ServerRequest,
+  ToolAnnotations,
+} from "@modelcontextprotocol/sdk/types.js";
 import { z } from "zod";
-import { getErrorMessage } from "../core/errors.js";
+import { ApprovalError, getErrorMessage } from "../core/errors.js";
 import { formatCount } from "../core/markdown.js";
 import { errText, type ToolResult } from "../core/responses.js";
 import { QUERY_ENGINES, type SitemapInfo } from "../core/types.js";
@@ -43,18 +48,25 @@ export const SUBMIT_WITH_QUOTA: ToolAnnotations = {
   idempotentHint: false,
 };
 
+/** The second argument of a tool handler. `signal` shows that the client cancelled the call. */
+export type ToolExtra = RequestHandlerExtra<ServerRequest, ServerNotification>;
+
 /**
  * Wraps a tool handler so that any thrown error becomes an MCP `isError` result that starts with
  * `errorPrefix`. Handlers can then throw freely and never need their own `try`/`catch`.
+ * An `ApprovalError` is already a full message, so it gets no prefix.
  */
 export function withErrorBoundary<Args>(
   errorPrefix: string,
-  handler: (args: Args) => Promise<ToolResult>,
-): (args: Args) => Promise<ToolResult> {
-  return async (args) => {
+  handler: (args: Args, extra: ToolExtra) => Promise<ToolResult>,
+): (args: Args, extra: ToolExtra) => Promise<ToolResult> {
+  return async (args, extra) => {
     try {
-      return await handler(args);
+      return await handler(args, extra);
     } catch (err: unknown) {
+      if (err instanceof ApprovalError) {
+        return errText(err.message);
+      }
       return errText(`${errorPrefix}: ${getErrorMessage(err)}`);
     }
   };

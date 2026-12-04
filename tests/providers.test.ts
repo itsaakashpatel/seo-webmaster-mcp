@@ -2,6 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { HttpError } from "../build/core/errors.js";
 import { formatBingError, isBingConfigured } from "../build/providers/bing/auth.js";
+import { toSiteInfo } from "../build/providers/bing/mappers.js";
 import { BingWebmasterProvider } from "../build/providers/bing/provider.js";
 import { formatGoogleError, isGoogleConfigured } from "../build/providers/google/auth.js";
 import { GoogleSearchConsoleProvider } from "../build/providers/google/provider.js";
@@ -43,6 +44,10 @@ test("Bing calls use the api.svc/json endpoint", async () => {
       process.env.BING_WEBMASTER_API_KEY = originalKey;
     }
   }
+});
+
+test("toSiteInfo does not invent a role that Bing did not send", () => {
+  assert.equal(toSiteInfo({ Url: "https://example.com/" }).permissionLevel, "Unknown");
 });
 
 test("formatBingError formats 403 forbidden", () => {
